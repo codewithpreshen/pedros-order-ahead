@@ -110,6 +110,21 @@ h1 {
   border-bottom: 1px solid var(--line);
 }
 
+/* Fills the space, so the buttons line up with or without a picture. */
+.item-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.item-picture {
+  flex-shrink: 0;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 0.5rem;
+  background: var(--line);
+  object-fit: cover;
+}
+
 .item-row h3,
 .item-row p {
   margin: 0;
@@ -408,6 +423,16 @@ h1 {
   gap: 0.5rem;
 }
 
+/* Two buttons leave less room for the name on a phone. */
+.manager-row {
+  gap: 0.75rem;
+}
+
+.manager-row .item-picture {
+  width: 3rem;
+  height: 3rem;
+}
+
 .item-row .button {
   padding: 0.5rem;
 }
@@ -431,6 +456,31 @@ h1 {
 
 .item-form h3 {
   margin-top: 0;
+}
+
+.picture-field {
+  display: grid;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
+}
+
+.picture-field .row-buttons {
+  align-items: center;
+}
+
+/* Hides the browser's own file box, but keyboards and screen readers can
+   still reach it. The label around it is what people see and tap. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.button:focus-within {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
 }
 
 .checkbox {

@@ -20,6 +20,7 @@ from app.schemas import (
 )
 from app.services.menu import (
     NameTaken,
+    get_image_urls,
     get_sold_out_ids,
     save_menu_item,
     set_sold_out,
@@ -45,6 +46,7 @@ SummaryDate = Annotated[date, Query(ge=date(2020, 1, 1), le=date(2100, 1, 1))]
 def get_manager_menu(store: CurrentStore, db: Db):
     """The whole menu, including hidden items."""
     sold_out_ids = get_sold_out_ids(db, store)
+    image_urls = get_image_urls(db)
     items = db.scalars(select(MenuItem).order_by(MenuItem.id))
     return ManagerMenuOut(
         store=StoreOut.model_validate(store),
@@ -56,6 +58,7 @@ def get_manager_menu(store: CurrentStore, db: Db):
                 description=item.description,
                 category=item.category,
                 price_cents=item.price_cents,
+                image_url=image_urls.get(item.id),
                 is_active=item.is_active,
                 sold_out=item.id in sold_out_ids,
             )

@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { putJson } from "../../api.js";
+import ItemPicture from "../../components/ItemPicture.jsx";
 import { formatRand } from "../../money.js";
 import ItemForm from "./ItemForm.jsx";
 
@@ -83,8 +84,9 @@ function ItemRow({ item, managerPath, onEdit, onSaved }) {
   }
 
   return (
-    <div className="item-row">
-      <div>
+    <div className="item-row manager-row">
+      <ItemPicture url={item.image_url} />
+      <div className="item-details">
         <h3>{item.name}</h3>
         <strong>{formatRand(item.price_cents)}</strong>
         {!item.is_active && <p>Hidden from customers</p>}

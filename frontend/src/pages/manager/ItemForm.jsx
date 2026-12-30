@@ -3,6 +3,8 @@ import { useState } from "react";
 import { postJson, putJson } from "../../api.js";
 import TextField from "../../components/TextField.jsx";
 import { parseRand } from "../../money.js";
+import { getNewPictureData } from "../../pictures.js";
+import PictureField from "./PictureField.jsx";
 
 // Adds a new item, or changes one if "item" is given.
 export default function ItemForm({
@@ -18,6 +20,7 @@ export default function ItemForm({
   const [price, setPrice] = useState(
     item ? (item.price_cents / 100).toFixed(2) : "",
   );
+  const [picture, setPicture] = useState(item?.image_url ?? null);
   const [isActive, setIsActive] = useState(item?.is_active ?? true);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState(null);
@@ -40,6 +43,8 @@ export default function ItemForm({
       category,
       price_cents: priceCents,
       is_active: isActive,
+      new_image: getNewPictureData(picture),
+      remove_image: picture === null,
     };
     try {
       if (item) {
@@ -90,6 +95,11 @@ export default function ItemForm({
         problem={error?.fields?.price_cents}
         maxLength={12}
         inputMode="decimal"
+      />
+      <PictureField
+        picture={picture}
+        onChange={setPicture}
+        problem={error?.fields?.new_image}
       />
       <label className="checkbox">
         <input

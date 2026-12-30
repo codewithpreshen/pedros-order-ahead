@@ -1,5 +1,6 @@
 """Tests for the manager screen's rules."""
 
+from base64 import b64encode
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timezone
 from threading import Barrier
@@ -9,7 +10,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 
 from app.main import app
-from app.models import MenuItem, SoldOutItem
+from app.models import MenuImage, MenuItem, SoldOutItem
 
 
 @pytest.fixture
@@ -129,6 +130,102 @@ def test_unknown_item_or_store_is_not_found(client, item_data):
     assert set_sold_out(client, 9999, True).status_code == 404
     assert client.get("/api/stores/durban/manager/menu").status_code == 404
     assert client.get("/api/stores/durban/manager/summary").status_code == 404
+
+
+# ---- Pictures ----
+
+JPEG = b"\xff\xd8\xff" + b"first picture"
+OTHER_JPEG = b"\xff\xd8\xff" + b"second picture"
+
+
+def as_text(image):
+    return b64encode(image).decode()
+
+
+@pytest.fixture
+def chips_data(item_data):
+    return {**item_data, "name": "Large Chips"}
+
+
+def test_new_item_can_have_a_picture(client, item_data):
+    assert add(client, {**item_data, "new_image": as_text(JPEG)}).status_code == 204
+
+    for store in ("umhlanga", "pinetown"):
+        url = customer_items(client, store)["Peri Livers"]["image_url"]
+        response = client.get(url)
+        assert response.content == JPEG
+        assert response.headers["content-type"] == "image/jpeg"
+        assert response.headers["x-content-type-options"] == "nosniff"
+        assert "immutable" in response.headers["cache-control"]
+    assert customer_items(client)["Coleslaw"]["image_url"] is None
+
+
+def test_picture_can_be_replaced(client, db, chips, chips_data):
+    change(client, chips.id, {**chips_data, "new_image": as_text(JPEG)})
+    old_url = manager_items(client)["Large Chips"]["image_url"]
+
+    change(client, chips.id, {**chips_data, "new_image": as_text(OTHER_JPEG)})
+
+    # A new address, because phones keep the old picture forever.
+    new_url = customer_items(client)["Large Chips"]["image_url"]
+    assert new_url != old_url
+    assert client.get(new_url).content == OTHER_JPEG
+    assert client.get(old_url).status_code == 404
+    assert db.scalar(select(func.count()).select_from(MenuImage)) == 1
+
+
+def test_picture_can_be_removed(client, db, chips, chips_data):
+    change(client, chips.id, {**chips_data, "new_image": as_text(JPEG)})
+
+    for _ in range(2):  # Removing a picture that is already gone is harmless.
+        data = {**chips_data, "remove_image": True}
+        assert change(client, chips.id, data).status_code == 204
+
+    assert customer_items(client)["Large Chips"]["image_url"] is None
+    assert db.scalar(select(func.count()).select_from(MenuImage)) == 0
+
+
+def test_changing_other_details_keeps_the_picture(client, chips, chips_data):
+    change(client, chips.id, {**chips_data, "new_image": as_text(JPEG)})
+    before = manager_items(client)["Large Chips"]["image_url"]
+
+    change(client, chips.id, {**chips_data, "price_cents": 3990})
+
+    assert manager_items(client)["Large Chips"]["image_url"] == before
+
+
+@pytest.mark.parametrize(
+    "bad_image",
+    [
+        "",
+        "not base64!",
+        as_text(b"<svg onload=alert(1)>"),
+        as_text(b"\x89PNG\r\n\x1a\n"),
+        as_text(JPEG + b"x" * 200_000),
+        123,
+    ],
+)
+def test_bad_picture_is_refused_and_nothing_is_saved(
+    client, chips, chips_data, bad_image
+):
+    data = {**chips_data, "price_cents": 100, "new_image": bad_image}
+    response = change(client, chips.id, data)
+
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["field"] == "new_image"
+    item = manager_items(client)["Large Chips"]
+    assert (item["price_cents"], item["image_url"]) == (3490, None)
+
+
+def test_picture_is_not_saved_when_the_name_is_taken(client, db, chips, item_data):
+    data = {**item_data, "name": "Coleslaw", "new_image": as_text(JPEG)}
+
+    assert change(client, chips.id, data).status_code == 409
+    assert db.scalar(select(func.count()).select_from(MenuImage)) == 0
+
+
+def test_unknown_picture_is_not_found(client):
+    assert client.get("/api/menu-images/nothing-here").status_code == 404
 
 
 # ---- Sold out ----

@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 
+import ItemPicture from "../components/ItemPicture.jsx";
 import LastOrderLink from "../components/LastOrderLink.jsx";
 import LoadingOrError from "../components/LoadingOrError.jsx";
 import QuantityPicker from "../components/QuantityPicker.jsx";
@@ -63,7 +64,8 @@ export default function Menu({ slug }) {
 function MenuItem({ item, cart }) {
   return (
     <li className={item.sold_out ? "item-row sold-out" : "item-row"}>
-      <div>
+      <ItemPicture url={item.image_url} />
+      <div className="item-details">
         <h3>{item.name}</h3>
         {item.description && <p>{item.description}</p>}
         <strong>{formatRand(item.price_cents)}</strong>
