@@ -15,8 +15,16 @@ export function getJson(path) {
 }
 
 export function postJson(path, data) {
+  return sendJson("POST", path, data);
+}
+
+export function putJson(path, data) {
+  return sendJson("PUT", path, data);
+}
+
+function sendJson(method, path, data) {
   return send(path, {
-    method: "POST",
+    method,
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
   });
@@ -30,7 +38,8 @@ async function send(path, options = {}) {
       ...options,
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
-    body = await response.json();
+    // 204 means the server is done and has nothing to send back.
+    body = response.status === 204 ? null : await response.json();
   } catch {
     // No signal, too slow, or the reply was cut off or was not JSON.
     throw new ApiError("We couldn't reach the store. Check your connection.", 0);

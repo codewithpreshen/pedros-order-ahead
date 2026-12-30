@@ -1,13 +1,17 @@
 """Shapes of the data we send and receive, like ViewModels."""
 
 import re
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 LARGEST_ID = 2_147_483_647  # The biggest whole number a Postgres id can hold.
+
+HIGHEST_PRICE_CENTS = 1_000_000  # R10 000, to catch typing mistakes.
+
+Category = Literal["Chicken", "Burgers", "Sides", "Drinks"]
 
 # A South African mobile number, written as 082..., 2782... or +2782...
 # It uses [0-9] because \d also accepts digits from other alphabets.
@@ -87,6 +91,30 @@ class KitchenOut(BaseModel):
     orders: list[KitchenOrderOut]
 
 
+class ManagerItemOut(MenuItemOut):
+    is_active: bool
+
+
+class ManagerMenuOut(BaseModel):
+    store: StoreOut
+    categories: list[str]
+    items: list[ManagerItemOut]
+
+
+class TopItemOut(BaseModel):
+    item_name: str
+    quantity: int
+
+
+class SummaryOut(BaseModel):
+    date: date
+    sales_cents: int
+    collected_count: int
+    uncollected_count: int
+    uncollected_cents: int
+    top_items: list[TopItemOut]
+
+
 # ---- What we receive. Anything that breaks these rules gets a 422 error. ----
 
 
@@ -144,3 +172,41 @@ class AdvanceIn(BaseModel):
     # The status on the screen when the button was tapped. "collected" is not
     # allowed, because nothing comes after it.
     from_status: Literal["received", "preparing", "ready"]
+
+
+class MenuItemIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: str = Field(max_length=80)
+    description: str = Field(max_length=200)
+    category: Category
+    price_cents: int = Field(strict=True)
+    is_active: bool = Field(strict=True)
+
+    @field_validator("name", "description")
+    @classmethod
+    def check_text(cls, value: str) -> str:
+        value = value.strip()
+        if not value.isprintable():
+            raise ValueError("Please use normal text on one line.")
+        return value
+
+    @field_validator("name")
+    @classmethod
+    def check_name_is_filled_in(cls, value: str) -> str:
+        if not value:
+            raise ValueError("Please enter a name.")
+        return value
+
+    @field_validator("price_cents")
+    @classmethod
+    def check_price(cls, value: int) -> int:
+        if not 1 <= value <= HIGHEST_PRICE_CENTS:
+            raise ValueError("The price must be between R0.01 and R10 000.")
+        return value
+
+
+class SoldOutIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    sold_out: bool = Field(strict=True)

@@ -6,8 +6,9 @@ from fastapi import APIRouter, HTTPException, Path, Response
 from sqlalchemy import select
 
 from app.dependencies import CurrentStore, Db
-from app.models import MenuItem, Order, SoldOutItem, Store
+from app.models import MenuItem, Order, Store
 from app.schemas import MenuItemOut, MenuOut, OrderIn, OrderOut, StoreOut
+from app.services.menu import get_sold_out_ids
 from app.services.orders import OrderRefused, place_order
 
 router = APIRouter(prefix="/api", tags=["customer"])
@@ -21,11 +22,7 @@ def list_stores(db: Db):
 @router.get("/stores/{slug}/menu", response_model=MenuOut)
 def get_menu(store: CurrentStore, db: Db):
     """The shared menu, marked with what is sold out at this store."""
-    sold_out_ids = set(
-        db.scalars(
-            select(SoldOutItem.menu_item_id).where(SoldOutItem.store_id == store.id)
-        )
-    )
+    sold_out_ids = get_sold_out_ids(db, store)
     menu_items = db.scalars(
         select(MenuItem).where(MenuItem.is_active).order_by(MenuItem.id)
     )

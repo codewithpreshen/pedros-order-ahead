@@ -203,7 +203,8 @@ h1 {
 }
 
 /* Text smaller than 16px makes iPhones zoom in when you tap the box. */
-.field input {
+.field input,
+.field select {
   min-height: 3rem;
   padding: 0.5rem 0.75rem;
   border: 2px solid var(--muted);
@@ -361,4 +362,96 @@ h1 {
   font-size: 1.5rem;
   font-weight: 700;
   text-align: center;
+}
+
+/* Manager */
+
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-bottom: 1rem;
+  border: 2px solid var(--red);
+  border-radius: 0.5rem;
+}
+
+.tabs button {
+  min-height: 3rem;
+  border: 0;
+  background: none;
+  color: var(--red);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tabs button[aria-pressed="true"] {
+  background: var(--red);
+  color: white;
+}
+
+.row-buttons {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.item-row .button {
+  padding: 0.5rem;
+}
+
+.button.on-sale {
+  background: var(--green);
+}
+
+.button.plain {
+  border: 2px solid var(--muted);
+  background: white;
+  color: var(--ink);
+}
+
+.item-form {
+  margin: 0.75rem 0;
+  padding: 1rem;
+  border: 2px solid var(--line);
+  border-radius: 0.75rem;
+}
+
+.item-form h3 {
+  margin-top: 0;
+}
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3rem;
+}
+
+.checkbox input {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.75rem;
+}
+
+.figure {
+  display: grid;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: white;
+}
+
+.figure strong {
+  font-size: 1.75rem;
+}
+
+.top-items {
+  padding-left: 1.5rem;
+  font-size: 1.125rem;
 }
