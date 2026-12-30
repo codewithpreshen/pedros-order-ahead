@@ -1,0 +1,43 @@
+"""Stores and a made-up sample menu, added when the database is empty."""
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.models import MenuItem, SoldOutItem, Store
+
+# Name, description, category, price in cents.
+SAMPLE_MENU = [
+    ("Quarter Chicken", "Flame-grilled leg and thigh", "Chicken", 4490),
+    ("Half Chicken", "Flame-grilled, serves one hungry person", "Chicken", 7990),
+    ("Full Chicken", "Flame-grilled, serves three to four", "Chicken", 14990),
+    ("6 Wings", "Flame-grilled wings", "Chicken", 5990),
+    ("Chicken Burger", "Grilled fillet, lettuce and mayo", "Burgers", 5490),
+    ("Double Chicken Burger", "Two grilled fillets and cheese", "Burgers", 7990),
+    ("Chicken Wrap", "Grilled strips, lettuce and tomato", "Burgers", 5990),
+    ("Regular Chips", "", "Sides", 2490),
+    ("Large Chips", "", "Sides", 3490),
+    ("Coleslaw", "", "Sides", 1990),
+    ("Garlic Roll", "", "Sides", 1490),
+    ("Cooldrink 440ml", "Ice-cold can", "Drinks", 1990),
+    ("Still Water 500ml", "", "Drinks", 1490),
+]
+
+
+def seed_if_empty(db: Session) -> None:
+    """Add the sample data once. Never touch a database already in use."""
+    if db.scalar(select(Store).limit(1)) is not None:
+        return
+
+    umhlanga = Store(slug="umhlanga", name="Umhlanga")
+    pinetown = Store(slug="pinetown", name="Pinetown")
+    menu = [
+        MenuItem(name=name, description=description, category=category, price_cents=price)
+        for name, description, category, price in SAMPLE_MENU
+    ]
+    db.add_all([umhlanga, pinetown, *menu])
+    db.flush()  # Sends the inserts so the new rows get their ids.
+
+    # One sold-out item at one store, to show that the lists are separate.
+    wings = next(item for item in menu if item.name == "6 Wings")
+    db.add(SoldOutItem(store_id=pinetown.id, menu_item_id=wings.id))
+    db.commit()
