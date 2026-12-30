@@ -1,0 +1,19 @@
+# Tells Render how to build and run the app as one free web service.
+services:
+  - type: web
+    name: pedros-order-ahead
+    runtime: python # The version comes from .python-version.
+    plan: free
+    region: frankfurt # Close to the Neon database, so queries are quick.
+    buildCommand: >-
+      pip install -r backend/requirements.txt &&
+      npm --prefix frontend ci --include=dev &&
+      npm --prefix frontend run build
+    startCommand: uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port ${PORT:-10000}
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 26.15.1
+      # Secret. Typed into Render's website and never saved in this file.
+      - key: DATABASE_URL
+        sync: false
