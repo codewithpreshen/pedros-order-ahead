@@ -366,6 +366,18 @@ h1 {
 
 /* Manager */
 
+.date-range {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0 0.75rem;
+}
+
+/* Lets the date boxes shrink to fit side by side on a phone. */
+.date-range input {
+  width: 100%;
+  min-width: 0;
+}
+
 .tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;

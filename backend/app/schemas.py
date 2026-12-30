@@ -107,7 +107,8 @@ class TopItemOut(BaseModel):
 
 
 class SummaryOut(BaseModel):
-    date: date
+    from_date: date
+    to_date: date
     sales_cents: int
     collected_count: int
     uncollected_count: int

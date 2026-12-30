@@ -1,9 +1,10 @@
 import { useState } from "react";
+import { Link } from "react-router";
 
 import LoadingOrError from "../components/LoadingOrError.jsx";
 import { useApi } from "../useApi.js";
-import DaySummary from "./manager/DaySummary.jsx";
 import MenuEditor from "./manager/MenuEditor.jsx";
+import SalesSummary from "./manager/SalesSummary.jsx";
 
 export default function Manager({ slug }) {
   const managerPath = `/api/stores/${encodeURIComponent(slug)}/manager`;
@@ -26,6 +27,7 @@ export default function Manager({ slug }) {
     <>
       <header className="top-bar">
         <h1>Manager · {menu.store.name}</h1>
+        <Link to="/manager">Change store</Link>
       </header>
       <main className="page">
         <div className="tabs">
@@ -36,7 +38,7 @@ export default function Manager({ slug }) {
             aria-pressed={tab === "summary"}
             onClick={() => setTab("summary")}
           >
-            Day summary
+            Sales summary
           </button>
         </div>
 
@@ -48,7 +50,7 @@ export default function Manager({ slug }) {
         {tab === "menu" ? (
           <MenuEditor menu={menu} managerPath={managerPath} onSaved={refresh} />
         ) : (
-          <DaySummary managerPath={managerPath} />
+          <SalesSummary managerPath={managerPath} />
         )}
       </main>
     </>

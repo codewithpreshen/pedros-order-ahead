@@ -4,29 +4,44 @@ import LoadingOrError from "../../components/LoadingOrError.jsx";
 import { formatRand } from "../../money.js";
 import { useApi } from "../../useApi.js";
 
-export default function DaySummary({ managerPath }) {
-  // Empty means today. The server decides which day that is, because the
-  // clock on Priya's device could be wrong.
-  const [chosenDate, setChosenDate] = useState("");
+export default function SalesSummary({ managerPath }) {
+  // Null means today. The server decides which day that is, because the clock
+  // on Priya's device could be wrong.
+  const [chosenDates, setChosenDates] = useState(null);
+  const query = chosenDates
+    ? `?from_date=${chosenDates.from}&to_date=${chosenDates.to}`
+    : "";
   const { data: summary, error, refresh } = useApi(
-    `${managerPath}/summary${chosenDate && `?date=${chosenDate}`}`,
+    `${managerPath}/summary${query}`,
   );
+
+  const dates = chosenDates ?? {
+    from: summary?.from_date ?? "",
+    to: summary?.to_date ?? "",
+  };
 
   return (
     <>
-      <label className="field">
-        Day
-        <input
-          type="date"
-          min="2020-01-01"
-          max="2100-01-01"
-          value={chosenDate || summary?.date || ""}
-          onChange={(event) => setChosenDate(event.target.value)}
+      <div className="date-range">
+        <DateField
+          label="From"
+          value={dates.from}
+          onChange={(from) => setChosenDates({ ...dates, from })}
         />
-      </label>
+        <DateField
+          label="To"
+          value={dates.to}
+          onChange={(to) => setChosenDates({ ...dates, to })}
+        />
+      </div>
+
       {summary && <SummaryDetails summary={summary} />}
       {!summary && error?.status === 422 && (
-        <p className="problem">Please choose a date from 2020 onwards.</p>
+        <p className="problem" role="alert">
+          {dates.from && dates.to && dates.from > dates.to
+            ? "The From date must be on or before the To date."
+            : "Please choose both dates, from 2020 onwards."}
+        </p>
       )}
       {!summary && error?.status !== 422 && (
         <LoadingOrError
@@ -41,6 +56,21 @@ export default function DaySummary({ managerPath }) {
         </button>
       )}
     </>
+  );
+}
+
+function DateField({ label, value, onChange }) {
+  return (
+    <label className="field">
+      {label}
+      <input
+        type="date"
+        min="2020-01-01"
+        max="2100-01-01"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+      />
+    </label>
   );
 }
 
@@ -66,7 +96,7 @@ function SummaryDetails({ summary }) {
 
       <h2>Top items</h2>
       {summary.top_items.length === 0 ? (
-        <p>Nothing collected yet.</p>
+        <p>No collected orders.</p>
       ) : (
         <ol className="top-items">
           {summary.top_items.map((item) => (
