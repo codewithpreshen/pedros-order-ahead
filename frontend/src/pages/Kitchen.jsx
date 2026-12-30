@@ -15,6 +15,12 @@ const BUTTON_TEXT = {
   ready: "Collected",
 };
 
+const STATUS_TEXT = {
+  received: "Not started",
+  preparing: "In progress",
+  ready: "Ready",
+};
+
 export default function Kitchen({ slug }) {
   const ordersPath = `/api/stores/${encodeURIComponent(slug)}/kitchen/orders`;
   const { data: kitchen, error, refresh } = useApi(ordersPath, {
@@ -102,10 +108,12 @@ function OrderColumn({ title, emptyText, orders, isLocked, onMoveAlong }) {
         {orders.map((order) => (
           <li key={order.id} className={`ticket ${order.status}`}>
             <div className="ticket-top">
-              <strong className="ticket-number">{order.order_number}</strong>
-              <span className="ticket-name">{order.customer_name}</span>
+              <strong className="ticket-number">
+                <small>Order</small> {order.order_number}
+              </strong>
+              <span className="ticket-status">{STATUS_TEXT[order.status]}</span>
               <span className="ticket-time">
-                <Clock aria-hidden="true" size={22} strokeWidth={2.5} />
+                <Clock aria-hidden="true" size={20} strokeWidth={2.5} />
                 {order.waiting_minutes} min
               </span>
             </div>

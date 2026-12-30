@@ -25,6 +25,14 @@ const HEADLINES = {
   collected: "Enjoy your meal!",
 };
 
+// Finishes the sentence "Thandi, your order at Umhlanga ..."
+const PROGRESS = {
+  received: "has been sent to the kitchen",
+  preparing: "is on the grill",
+  ready: "is ready to collect",
+  collected: "has been collected",
+};
+
 export default function OrderStatus() {
   const { token } = useParams();
   const location = useLocation();
@@ -74,7 +82,8 @@ export default function OrderStatus() {
 
         <div className={`status-card ${order.status}`}>
           <p>
-            {order.customer_name}, your order at {order.store.name}
+            {order.customer_name}, your order at {order.store.name}{" "}
+            {PROGRESS[order.status]}
           </p>
           <p className="order-number">{order.order_number}</p>
           <h1 aria-live="polite">{headline}</h1>
