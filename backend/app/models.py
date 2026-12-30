@@ -7,6 +7,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Index,
+    LargeBinary,
     String,
     TypeDecorator,
     UniqueConstraint,
@@ -63,6 +64,25 @@ class MenuItem(Base):
     price_cents: Mapped[int]
     # Items are hidden, never deleted, because old orders point to them.
     is_active: Mapped[bool] = mapped_column(default=True)
+
+
+class MenuImage(Base):
+    """The picture of a menu item, if it has one.
+
+    It is in the database because the free host wipes its disk on every
+    restart. It has its own table so that loading the menu doesn't also load
+    every picture.
+    """
+
+    __tablename__ = "menu_images"
+
+    menu_item_id: Mapped[int] = mapped_column(
+        ForeignKey("menu_items.id"), primary_key=True
+    )
+    # Part of the picture's address. A new picture gets a new token, so phones
+    # can keep a picture forever and never show an old one.
+    token: Mapped[str] = mapped_column(String(64), unique=True)
+    jpeg: Mapped[bytes] = mapped_column(LargeBinary)
 
 
 class SoldOutItem(Base):

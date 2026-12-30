@@ -5,11 +5,14 @@ from datetime import date, datetime
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import Base64Bytes, BaseModel, ConfigDict, Field, field_validator
 
 LARGEST_ID = 2_147_483_647  # The biggest whole number a Postgres id can hold.
 
 HIGHEST_PRICE_CENTS = 1_000_000  # R10 000, to catch typing mistakes.
+
+# The browser shrinks pictures first, so a real one is far below this.
+LARGEST_IMAGE_BYTES = 200_000
 
 Category = Literal["Chicken", "Burgers", "Sides", "Drinks"]
 
@@ -35,6 +38,7 @@ class MenuItemOut(BaseModel):
     description: str
     category: str
     price_cents: int
+    image_url: str | None
     sold_out: bool
 
 
@@ -107,7 +111,8 @@ class TopItemOut(BaseModel):
 
 
 class SummaryOut(BaseModel):
-    date: date
+    from_date: date
+    to_date: date
     sales_cents: int
     collected_count: int
     uncollected_count: int
@@ -182,6 +187,9 @@ class MenuItemIn(BaseModel):
     category: Category
     price_cents: int = Field(strict=True)
     is_active: bool = Field(strict=True)
+    # Leave both of these out to keep the picture as it is.
+    new_image: Base64Bytes | None = None
+    remove_image: bool = Field(default=False, strict=True)
 
     @field_validator("name", "description")
     @classmethod
@@ -203,6 +211,17 @@ class MenuItemIn(BaseModel):
     def check_price(cls, value: int) -> int:
         if not 1 <= value <= HIGHEST_PRICE_CENTS:
             raise ValueError("The price must be between R0.01 and R10 000.")
+        return value
+
+    @field_validator("new_image")
+    @classmethod
+    def check_image(cls, value: bytes | None) -> bytes | None:
+        if value is None:
+            return value
+        if len(value) > LARGEST_IMAGE_BYTES:
+            raise ValueError("That picture is too big.")
+        if not value.startswith(b"\xff\xd8\xff"):  # How every JPEG starts.
+            raise ValueError("The picture must be a JPEG.")
         return value
 
 

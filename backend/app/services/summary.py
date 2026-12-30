@@ -1,4 +1,4 @@
-"""Works out the end-of-day summary."""
+"""Works out the sales summary for one day or a range of days."""
 
 from datetime import date, datetime, time, timedelta, timezone
 
@@ -17,24 +17,29 @@ def today_in_south_africa() -> date:
     return utc_now().astimezone(SOUTH_AFRICA).date()
 
 
-def get_day_summary(db: Session, store: Store, day: date) -> SummaryOut:
-    """Summarise the orders placed at this store on one South African day.
+def get_sales_summary(
+    db: Session, store: Store, from_date: date, to_date: date
+) -> SummaryOut:
+    """Summarise the orders placed at this store between two South African days.
+
+    Both days are included, so the same date twice means that one day.
 
     Only collected orders count as sales. Customers pay at the counter, so an
     order that was never collected has probably not been paid for.
     """
-    start = datetime.combine(day, time.min, tzinfo=SOUTH_AFRICA)
-    placed_today = (
+    start = datetime.combine(from_date, time.min, tzinfo=SOUTH_AFRICA)
+    end = datetime.combine(to_date, time.min, tzinfo=SOUTH_AFRICA) + timedelta(days=1)
+    placed_in_range = (
         Order.store_id == store.id,
         Order.created_at >= start,
-        Order.created_at < start + timedelta(days=1),
+        Order.created_at < end,
     )
 
     collected_count = collected_cents = 0
     uncollected_count = uncollected_cents = 0
     rows = db.execute(
         select(Order.status, func.count(), func.sum(Order.total_cents))
-        .where(*placed_today)
+        .where(*placed_in_range)
         .group_by(Order.status)
     )
     for status, count, cents in rows:
@@ -49,14 +54,15 @@ def get_day_summary(db: Session, store: Store, day: date) -> SummaryOut:
     top_items = db.execute(
         select(OrderItem.item_name, quantity)
         .join(Order, Order.id == OrderItem.order_id)
-        .where(*placed_today, Order.status == "collected")
+        .where(*placed_in_range, Order.status == "collected")
         .group_by(OrderItem.item_name)
         .order_by(quantity.desc(), OrderItem.item_name)
         .limit(TOP_ITEM_COUNT)
     )
 
     return SummaryOut(
-        date=day,
+        from_date=from_date,
+        to_date=to_date,
         sales_cents=collected_cents,
         collected_count=collected_count,
         uncollected_count=uncollected_count,

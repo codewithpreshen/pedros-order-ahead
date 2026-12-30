@@ -6,10 +6,13 @@ from fastapi import APIRouter, HTTPException, Path, Response
 from sqlalchemy import select
 
 from app.dependencies import CurrentStore, Db
-from app.models import MenuItem, Order, Store
+from app.models import MenuImage, MenuItem, Order, Store
 from app.schemas import MenuItemOut, MenuOut, OrderIn, OrderOut, StoreOut
-from app.services.menu import get_sold_out_ids
+from app.services.menu import get_image_urls, get_sold_out_ids
 from app.services.orders import OrderRefused, place_order
+
+# A random token in the URL, made by secrets.token_urlsafe.
+UrlToken = Annotated[str, Path(pattern="^[A-Za-z0-9_-]+$", max_length=64)]
 
 router = APIRouter(prefix="/api", tags=["customer"])
 
@@ -23,6 +26,7 @@ def list_stores(db: Db):
 def get_menu(store: CurrentStore, db: Db):
     """The shared menu, marked with what is sold out at this store."""
     sold_out_ids = get_sold_out_ids(db, store)
+    image_urls = get_image_urls(db)
     menu_items = db.scalars(
         select(MenuItem).where(MenuItem.is_active).order_by(MenuItem.id)
     )
@@ -36,10 +40,28 @@ def get_menu(store: CurrentStore, db: Db):
                 description=item.description,
                 category=item.category,
                 price_cents=item.price_cents,
+                image_url=image_urls.get(item.id),
                 sold_out=item.id in sold_out_ids,
             )
             for item in menu_items
         ],
+    )
+
+
+@router.get("/menu-images/{token}")
+def get_menu_image(token: UrlToken, db: Db):
+    jpeg = db.scalar(select(MenuImage.jpeg).where(MenuImage.token == token))
+    if jpeg is None:
+        raise HTTPException(status_code=404, detail="Picture not found.")
+    return Response(
+        jpeg,
+        media_type="image/jpeg",
+        headers={
+            # Phones download each picture once. A changed one has a new address.
+            "Cache-Control": "public, max-age=31536000, immutable",
+            # Never treat an upload as anything but a picture.
+            "X-Content-Type-Options": "nosniff",
+        },
     )
 
 
@@ -57,9 +79,7 @@ def create_order(store: CurrentStore, data: OrderIn, db: Db, response: Response)
 
 
 @router.get("/orders/{token}", response_model=OrderOut)
-def track_order(
-    token: Annotated[str, Path(pattern="^[A-Za-z0-9_-]+$", max_length=64)], db: Db
-):
+def track_order(token: UrlToken, db: Db):
     """Find an order by its secret token. Order numbers are easy to guess, so
     they can't be used to look up someone else's order."""
     order = db.scalar(select(Order).where(Order.public_token == token))

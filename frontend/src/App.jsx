@@ -3,6 +3,7 @@ import { Link, Route, Routes, useParams } from "react-router";
 import Checkout from "./pages/Checkout.jsx";
 import Kitchen from "./pages/Kitchen.jsx";
 import Manager from "./pages/Manager.jsx";
+import ManagerStorePicker from "./pages/ManagerStorePicker.jsx";
 import Menu from "./pages/Menu.jsx";
 import OrderStatus from "./pages/OrderStatus.jsx";
 import StorePicker from "./pages/StorePicker.jsx";
@@ -13,6 +14,7 @@ export default function App() {
     <Routes>
       <Route path="/" element={<StorePicker />} />
       <Route path="/order/:token" element={<OrderStatus />} />
+      <Route path="/manager" element={<ManagerStorePicker />} />
       <Route path="/:slug" element={<ForStore Page={Menu} />} />
       <Route path="/:slug/cart" element={<ForStore Page={Checkout} />} />
       <Route path="/:slug/kitchen" element={<ForStore Page={Kitchen} />} />

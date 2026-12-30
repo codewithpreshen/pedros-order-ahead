@@ -20,11 +20,12 @@ from app.schemas import (
 )
 from app.services.menu import (
     NameTaken,
+    get_image_urls,
     get_sold_out_ids,
     save_menu_item,
     set_sold_out,
 )
-from app.services.summary import get_day_summary, today_in_south_africa
+from app.services.summary import get_sales_summary, today_in_south_africa
 
 router = APIRouter(prefix="/api/stores/{slug}/manager", tags=["manager"])
 
@@ -38,12 +39,14 @@ def get_menu_item(item_id: Annotated[int, Path(ge=1, le=LARGEST_ID)], db: Db):
 
 
 CurrentItem = Annotated[MenuItem, Depends(get_menu_item)]
+SummaryDate = Annotated[date, Query(ge=date(2020, 1, 1), le=date(2100, 1, 1))]
 
 
 @router.get("/menu", response_model=ManagerMenuOut)
 def get_manager_menu(store: CurrentStore, db: Db):
     """The whole menu, including hidden items."""
     sold_out_ids = get_sold_out_ids(db, store)
+    image_urls = get_image_urls(db)
     items = db.scalars(select(MenuItem).order_by(MenuItem.id))
     return ManagerMenuOut(
         store=StoreOut.model_validate(store),
@@ -55,6 +58,7 @@ def get_manager_menu(store: CurrentStore, db: Db):
                 description=item.description,
                 category=item.category,
                 price_cents=item.price_cents,
+                image_url=image_urls.get(item.id),
                 is_active=item.is_active,
                 sold_out=item.id in sold_out_ids,
             )
@@ -82,14 +86,20 @@ def change_sold_out(store: CurrentStore, item: CurrentItem, data: SoldOutIn, db:
 
 
 @router.get("/summary", response_model=SummaryOut)
-def day_summary(
+def sales_summary(
     store: CurrentStore,
     db: Db,
-    day: Annotated[
-        date | None, Query(alias="date", ge=date(2020, 1, 1), le=date(2100, 1, 1))
-    ] = None,
+    from_date: SummaryDate | None = None,
+    to_date: SummaryDate | None = None,
 ):
-    return get_day_summary(db, store, day or today_in_south_africa())
+    """Sales from one day to another. Without dates, this is today."""
+    to_date = to_date or today_in_south_africa()
+    from_date = from_date or to_date
+    if from_date > to_date:
+        raise HTTPException(
+            status_code=422, detail="The from date must not be after the to date."
+        )
+    return get_sales_summary(db, store, from_date, to_date)
 
 
 def save_or_refuse(db: Db, item: MenuItem, data: MenuItemIn) -> None:

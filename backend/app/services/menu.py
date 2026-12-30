@@ -1,10 +1,12 @@
 """The rules for changing the menu and marking items sold out."""
 
+import secrets
+
 from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.models import MenuItem, SoldOutItem, Store
+from app.models import MenuImage, MenuItem, SoldOutItem, Store
 from app.schemas import MenuItemIn
 
 
@@ -21,8 +23,18 @@ def get_sold_out_ids(db: Session, store: Store) -> set[int]:
     )
 
 
+def get_image_urls(db: Session) -> dict[int, str]:
+    """The address of each item's picture. Items without one are left out."""
+    rows = db.execute(select(MenuImage.menu_item_id, MenuImage.token))
+    return {item_id: f"/api/menu-images/{token}" for item_id, token in rows}
+
+
 def save_menu_item(db: Session, item: MenuItem, data: MenuItemIn) -> None:
     """Save a new or changed item. The menu is shared, so both stores see it."""
+    if item.id is not None:
+        # Lock the item, so two saves at once can't both add a picture.
+        db.refresh(item, with_for_update=True)
+
     # Hidden items count too. Priya should show the old one again instead.
     same_name = select(MenuItem.id).where(func.lower(MenuItem.name) == data.name.lower())
     if item.id is not None:  # Changing an item: don't compare it with itself.
@@ -36,7 +48,19 @@ def save_menu_item(db: Session, item: MenuItem, data: MenuItemIn) -> None:
     item.price_cents = data.price_cents
     item.is_active = data.is_active
     db.add(item)
-    db.commit()
+    db.flush()  # Gives a new item its id, which the picture needs.
+
+    if data.new_image or data.remove_image:
+        db.execute(delete(MenuImage).where(MenuImage.menu_item_id == item.id))
+    if data.new_image:
+        db.add(
+            MenuImage(
+                menu_item_id=item.id,
+                token=secrets.token_urlsafe(16),
+                jpeg=data.new_image,
+            )
+        )
+    db.commit()  # The details and the picture are saved together or not at all.
 
 
 def set_sold_out(db: Session, store: Store, item: MenuItem, sold_out: bool) -> None:
