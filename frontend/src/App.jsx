@@ -1,6 +1,8 @@
-import { Link, Route, Routes } from "react-router";
+import { Link, Route, Routes, useParams } from "react-router";
 
+import Checkout from "./pages/Checkout.jsx";
 import Menu from "./pages/Menu.jsx";
+import OrderStatus from "./pages/OrderStatus.jsx";
 import StorePicker from "./pages/StorePicker.jsx";
 
 // Decides which page to show for each address, like MapControllerRoute.
@@ -8,10 +10,19 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<StorePicker />} />
-      <Route path="/:slug" element={<Menu />} />
+      <Route path="/order/:token" element={<OrderStatus />} />
+      <Route path="/:slug" element={<ForStore Page={Menu} />} />
+      <Route path="/:slug/cart" element={<ForStore Page={Checkout} />} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
   );
+}
+
+// The key makes React start the page from scratch when the store changes, so
+// one store's cart can never be carried over to the other.
+function ForStore({ Page }) {
+  const { slug } = useParams();
+  return <Page key={slug} slug={slug} />;
 }
 
 function PageNotFound() {
