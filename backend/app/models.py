@@ -106,6 +106,7 @@ class Order(Base):
     ready_at: Mapped[datetime | None] = mapped_column(UtcDateTime)
     collected_at: Mapped[datetime | None] = mapped_column(UtcDateTime)
 
+    store: Mapped["Store"] = relationship()
     items: Mapped[list["OrderItem"]] = relationship(order_by="OrderItem.id")
 
 

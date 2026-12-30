@@ -7,6 +7,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 
 from app import models  # noqa: F401  (loads the tables so create_all sees them)
 from app.database import Base, SessionLocal, engine
+from app.errors import add_error_handlers
 from app.frontend import serve_frontend
 from app.routers import customer
 from app.seed import seed_if_empty
@@ -23,6 +24,7 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(title="Pedros Order-Ahead", lifespan=lifespan)
 app.add_middleware(GZipMiddleware)  # Smaller downloads on patchy mobile data.
+add_error_handlers(app)
 app.include_router(customer.router)
 
 
