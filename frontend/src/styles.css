@@ -6,6 +6,7 @@
   --muted: #665b56;
   --line: #e6dcd5;
   --green: #1b6e3c;
+  --orange: #a84b00;
   --background: #fffaf5;
 }
 
@@ -71,6 +72,7 @@ h1 {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
+  min-height: 3.5rem;
   padding: 0 1rem;
   background: var(--red);
   color: white;
@@ -274,4 +276,89 @@ h1 {
 
 .steps [aria-current] {
   font-weight: 700;
+}
+
+/* Kitchen: big enough to read from the grill and to tap with a knuckle. */
+
+.kitchen {
+  display: grid;
+  gap: 1.5rem;
+  padding: 1rem;
+}
+
+.kitchen h2 {
+  margin: 0 0 0.75rem;
+}
+
+@media (min-width: 700px) {
+  .kitchen {
+    grid-template-columns: 2fr 1fr;
+  }
+}
+
+.kitchen-card {
+  margin-bottom: 1rem;
+  padding: 1rem;
+  border: 4px solid var(--muted);
+  border-radius: 0.75rem;
+  background: white;
+}
+
+.kitchen-card.received {
+  border-color: var(--red);
+}
+
+.kitchen-card.preparing {
+  border-color: var(--orange);
+}
+
+.kitchen-card.ready {
+  border-color: var(--green);
+}
+
+.kitchen-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 1rem;
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.kitchen-number {
+  font-size: 3rem;
+  line-height: 1;
+}
+
+.kitchen-items {
+  margin: 0.75rem 0;
+  font-size: 1.5rem;
+}
+
+.kitchen-card .button {
+  min-height: 4.5rem;
+  font-size: 1.5rem;
+}
+
+.kitchen-card.preparing .button {
+  background: var(--orange);
+}
+
+.kitchen-card.ready .button {
+  background: var(--green);
+}
+
+.kitchen-card .button:disabled {
+  opacity: 0.5;
+}
+
+.alarm {
+  margin: 0;
+  padding: 1rem;
+  background: var(--ink);
+  color: white;
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-align: center;
 }

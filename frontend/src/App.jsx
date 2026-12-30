@@ -1,6 +1,7 @@
 import { Link, Route, Routes, useParams } from "react-router";
 
 import Checkout from "./pages/Checkout.jsx";
+import Kitchen from "./pages/Kitchen.jsx";
 import Menu from "./pages/Menu.jsx";
 import OrderStatus from "./pages/OrderStatus.jsx";
 import StorePicker from "./pages/StorePicker.jsx";
@@ -13,6 +14,7 @@ export default function App() {
       <Route path="/order/:token" element={<OrderStatus />} />
       <Route path="/:slug" element={<ForStore Page={Menu} />} />
       <Route path="/:slug/cart" element={<ForStore Page={Checkout} />} />
+      <Route path="/:slug/kitchen" element={<ForStore Page={Kitchen} />} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
   );

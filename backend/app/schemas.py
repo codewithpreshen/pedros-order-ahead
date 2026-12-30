@@ -2,7 +2,7 @@
 
 import re
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -63,6 +63,30 @@ class OrderOut(BaseModel):
     items: list[OrderItemOut]
 
 
+class KitchenItemOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    item_name: str
+    quantity: int
+
+
+class KitchenOrderOut(BaseModel):
+    """Only what Sipho needs. No prices or mobile numbers, because there are no
+    logins and anyone could open this screen."""
+
+    id: int
+    order_number: int
+    customer_name: str
+    status: str
+    waiting_minutes: int
+    items: list[KitchenItemOut]
+
+
+class KitchenOut(BaseModel):
+    store: StoreOut
+    orders: list[KitchenOrderOut]
+
+
 # ---- What we receive. Anything that breaks these rules gets a 422 error. ----
 
 
@@ -112,3 +136,11 @@ class OrderIn(BaseModel):
         if len({line.menu_item_id for line in lines}) != len(lines):
             raise ValueError("Each item can only be listed once.")
         return lines
+
+
+class AdvanceIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    # The status on the screen when the button was tapped. "collected" is not
+    # allowed, because nothing comes after it.
+    from_status: Literal["received", "preparing", "ready"]
