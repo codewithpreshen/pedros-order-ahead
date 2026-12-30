@@ -1,0 +1,225 @@
+import { useState } from "react";
+import { Link, useNavigate } from "react-router";
+
+import { postJson } from "../api.js";
+import LoadingOrError from "../components/LoadingOrError.jsx";
+import QuantityPicker from "../components/QuantityPicker.jsx";
+import { formatRand } from "../money.js";
+import { save } from "../storage.js";
+import { useApi } from "../useApi.js";
+import { getCartLines, getTotalCents, useCart } from "../useCart.js";
+
+export default function Checkout({ slug }) {
+  const storePath = `/api/stores/${encodeURIComponent(slug)}`;
+  const navigate = useNavigate();
+  const cart = useCart(slug);
+  const { data: menu, error: menuError, refresh } = useApi(`${storePath}/menu`);
+
+  const [name, setName] = useState("");
+  const [mobile, setMobile] = useState("");
+  const [isSending, setIsSending] = useState(false);
+  const [error, setError] = useState(null);
+
+  if (!menu) {
+    return (
+      <main className="page">
+        <LoadingOrError
+          error={menuError}
+          retry={refresh}
+          notFoundText="We can't find that store"
+        />
+      </main>
+    );
+  }
+
+  const lines = getCartLines(cart, menu);
+  const totalCents = getTotalCents(lines);
+  const hasSoldOutItem = lines.some((line) => line.item.sold_out);
+
+  function changeQuantity(itemId, quantity) {
+    cart.setQuantity(itemId, quantity);
+    // The cart is different now, so "sold out" may no longer be true.
+    if (error?.status === 409) setError(null);
+  }
+
+  async function placeOrder(event) {
+    event.preventDefault(); // Stops the browser from reloading the page.
+    if (isSending) return;
+    setIsSending(true);
+    setError(null);
+
+    try {
+      const order = await postJson(`${storePath}/orders`, {
+        idempotency_key: cart.checkoutKey,
+        customer_name: name,
+        mobile,
+        items: lines.map((line) => ({
+          menu_item_id: line.item.id,
+          quantity: line.quantity,
+        })),
+        expected_total_cents: totalCents,
+      });
+      save("last-order", {
+        token: order.public_token,
+        number: order.order_number,
+      });
+
+      // An earlier try may have worked without us hearing back. If the cart
+      // was changed after that try, keep it, so that nothing is lost.
+      const cartWasChanged = !isSameOrder(order, lines);
+      if (cartWasChanged) {
+        cart.keepItemsForNewOrder();
+      } else {
+        cart.clear();
+      }
+      // replace: the Back button must not return to a finished checkout.
+      navigate(`/order/${order.public_token}`, {
+        replace: true,
+        state: { cartWasChanged },
+      });
+    } catch (problem) {
+      setError(problem);
+      setIsSending(false);
+      // 409: something sold out or a price changed, so show the new menu.
+      if (problem.status === 409) refresh();
+    }
+  }
+
+  return (
+    <>
+      <header className="top-bar">
+        <h1>Your order · {menu.store.name}</h1>
+        <Link to={`/${slug}`}>Back to menu</Link>
+      </header>
+
+      <main className="page">
+        {lines.length === 0 ? (
+          <p>Your cart is empty.</p>
+        ) : (
+          <>
+            <ul className="plain-list">
+              {lines.map((line) => (
+                <CartLine
+                  key={line.item.id}
+                  line={line}
+                  onChange={(quantity) =>
+                    changeQuantity(line.item.id, quantity)
+                  }
+                />
+              ))}
+            </ul>
+            <p className="total">
+              <span>Total</span>
+              <strong>{formatRand(totalCents)}</strong>
+            </p>
+
+            <form onSubmit={placeOrder}>
+              <TextField
+                label="First name"
+                value={name}
+                onChange={setName}
+                problem={error?.fields?.customer_name}
+                maxLength={40}
+                autoComplete="given-name"
+              />
+              <TextField
+                label="Mobile number"
+                value={mobile}
+                onChange={setMobile}
+                problem={error?.fields?.mobile}
+                maxLength={20}
+                type="tel"
+                autoComplete="tel-national"
+              />
+
+              {error && (
+                <p className="problem" role="alert">
+                  {getErrorText(error)}
+                </p>
+              )}
+              {hasSoldOutItem && (
+                <p className="problem">Remove the sold-out item to continue.</p>
+              )}
+              <button
+                className="button wide"
+                disabled={isSending || hasSoldOutItem}
+              >
+                {isSending ? "Placing order…" : "Place order"}
+              </button>
+              <p className="hint">Pay at the counter when you collect.</p>
+            </form>
+          </>
+        )}
+      </main>
+    </>
+  );
+}
+
+function CartLine({ line, onChange }) {
+  const { item, quantity } = line;
+  return (
+    <li className={item.sold_out ? "item-row sold-out" : "item-row"}>
+      <div>
+        <h3>{item.name}</h3>
+        <strong>{formatRand(item.price_cents * quantity)}</strong>
+        {item.sold_out && <span className="sold-out-label"> Sold out</span>}
+      </div>
+      {item.sold_out ? (
+        <button
+          className="button small"
+          aria-label={`Remove ${item.name}`}
+          onClick={() => onChange(0)}
+        >
+          Remove
+        </button>
+      ) : (
+        <QuantityPicker
+          name={item.name}
+          quantity={quantity}
+          onChange={onChange}
+        />
+      )}
+    </li>
+  );
+}
+
+// "...inputProps" passes everything else, such as maxLength, to the input.
+function TextField({ label, value, onChange, problem, ...inputProps }) {
+  return (
+    <label className="field">
+      {label}
+      <input
+        required
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        aria-invalid={Boolean(problem)}
+        {...inputProps}
+      />
+      {problem && <span className="problem">{problem}</span>}
+    </label>
+  );
+}
+
+function getErrorText(error) {
+  // No answer, or the server failed: the order may or may not exist.
+  if (error.status === 0 || error.status >= 500) {
+    return (
+      "We didn't hear back, so your order may have gone through. Tap " +
+      "“Place order” again to check. You won't get two orders."
+    );
+  }
+  return error.message;
+}
+
+function isSameOrder(order, lines) {
+  return (
+    order.items.length === lines.length &&
+    lines.every((line) =>
+      order.items.some(
+        (ordered) =>
+          ordered.item_name === line.item.name &&
+          ordered.quantity === line.quantity,
+      ),
+    )
+  );
+}

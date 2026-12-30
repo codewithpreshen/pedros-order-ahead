@@ -5,6 +5,7 @@
   --ink: #221a17;
   --muted: #665b56;
   --line: #e6dcd5;
+  --green: #1b6e3c;
   --background: #fffaf5;
 }
 
@@ -92,36 +93,30 @@ h1 {
   outline-offset: -4px;
 }
 
-.menu-list {
+.plain-list {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.menu-item {
+.item-row {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 1rem;
   padding: 0.875rem 0;
   border-bottom: 1px solid var(--line);
 }
 
-.menu-item h3,
-.menu-item p {
+.item-row h3,
+.item-row p {
   margin: 0;
   font-size: 1rem;
 }
 
-.menu-item p {
+.item-row p {
   color: var(--muted);
   font-size: 0.875rem;
-}
-
-.menu-item-price {
-  display: grid;
-  flex-shrink: 0;
-  align-content: start;
-  justify-items: end;
 }
 
 /* Sold out is also written in words, not shown by colour alone. */
@@ -131,8 +126,152 @@ h1 {
   font-weight: 400;
 }
 
-.sold-out-label {
+.sold-out-label,
+.problem {
   color: var(--red);
-  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.button.small {
+  flex-shrink: 0;
+  min-width: 5rem;
+}
+
+.button.wide {
+  width: 100%;
+  font-size: 1.125rem;
+}
+
+.button:disabled {
+  background: var(--muted);
+  cursor: default;
+}
+
+.quantity-picker {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  border: 2px solid var(--red);
+  border-radius: 0.5rem;
+}
+
+.quantity-picker button {
+  width: 3rem;
+  height: 3rem;
+  border: 0;
+  background: none;
+  color: var(--red);
+  font-size: 1.5rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.quantity-picker button:disabled {
+  color: var(--muted);
+}
+
+.quantity-picker span {
+  min-width: 1.5rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.bottom-bar {
+  position: sticky;
+  bottom: 0;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--line);
+  background: var(--background);
+}
+
+.total {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 1.125rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
+  font-weight: 700;
+}
+
+/* Text smaller than 16px makes iPhones zoom in when you tap the box. */
+.field input {
+  min-height: 3rem;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--muted);
+  border-radius: 0.5rem;
+  background: white;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.field input[aria-invalid="true"] {
+  border-color: var(--red);
+}
+
+.hint {
+  color: var(--muted);
+  text-align: center;
+}
+
+.notice {
+  display: block;
+  margin: 0 0 1rem;
+  padding: 0.875rem 1rem;
+  border: 2px solid var(--red);
+  border-radius: 0.5rem;
+  background: white;
+  color: var(--ink);
+}
+
+.status-card {
+  padding: 1.25rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--red);
+  color: white;
+  text-align: center;
+}
+
+.status-card.ready {
+  background: var(--green);
+}
+
+.status-card p,
+.status-card h1 {
+  margin: 0;
+}
+
+.status-card .order-number {
+  font-size: 5rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.steps {
+  padding-left: 1.5rem;
+  color: var(--muted);
+}
+
+.steps li {
+  padding: 0.25rem 0;
+}
+
+.steps .done {
+  color: var(--ink);
+}
+
+.steps .done::after {
+  content: " ✓";
+}
+
+.steps [aria-current] {
   font-weight: 700;
 }
