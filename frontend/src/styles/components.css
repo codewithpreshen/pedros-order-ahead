@@ -1,0 +1,458 @@
+/* Pieces that more than one screen uses. */
+
+/* ---- Page layout ---- */
+
+.page {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr); /* Never wider than the screen. */
+  align-content: start;
+  gap: var(--space-6);
+  width: 100%;
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4) var(--space-12);
+}
+
+.page.narrow {
+  max-width: 40rem;
+}
+
+.tile-strip {
+  flex-shrink: 0;
+  height: 2.5rem;
+  background: url("../assets/tiles.svg") repeat-x center / auto 100%;
+}
+
+/* ---- Top bar ---- */
+
+.top-bar {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--bar-height);
+  padding: 0 max(var(--space-4), (100% - var(--page-width)) / 2 + var(--space-4));
+  background: var(--red);
+  color: var(--white);
+}
+
+.top-bar.wide {
+  padding: 0 var(--space-4);
+}
+
+.top-bar h1 {
+  font-size: var(--text-normal);
+}
+
+.top-bar :focus-visible {
+  outline-color: var(--white);
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-large);
+  font-weight: 800;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.logo small {
+  display: block;
+  margin-top: 0.2em;
+  font-size: 0.5em;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+.logo-badge {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--red);
+}
+
+/* A page title takes the place of the name on a small screen. */
+@media (max-width: 45rem) {
+  .logo:has(+ h1) .logo-name {
+    display: none;
+  }
+}
+
+.bar-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap-size);
+  margin-left: auto;
+  color: var(--white);
+  font-size: var(--text-small);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.bar-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+/* ---- Hero: the big red heading with a slanted edge ---- */
+
+.hero {
+  position: relative;
+  flex-shrink: 0;
+  overflow: hidden;
+  margin-top: -1px; /* Hides a hairline that shows on some screens. */
+  padding: var(--space-4) max(var(--space-4), (100% - var(--page-width)) / 2 + var(--space-4))
+    calc(var(--space-6) + 2.5vw);
+  background: var(--red);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 2.5vw), 0 100%);
+  color: var(--white);
+}
+
+.hero.big {
+  padding-top: var(--space-8);
+  padding-bottom: calc(var(--space-12) + 2.5vw);
+}
+
+.hero h1 {
+  position: relative;
+  margin-top: var(--space-3);
+  font-size: var(--text-hero);
+}
+
+.hero.big h1 {
+  max-width: 14ch;
+}
+
+.hero p {
+  position: relative;
+  max-width: 34rem;
+  margin-top: var(--space-3);
+}
+
+.hero-flame {
+  position: absolute;
+  right: -2rem;
+  bottom: -20%;
+  width: auto;
+  height: 130%;
+  color: var(--red-dark);
+  opacity: 0.55;
+}
+
+.tag {
+  position: relative;
+  display: inline-block;
+  padding: var(--space-2) var(--space-4);
+  background: var(--yellow);
+  clip-path: var(--slant);
+  color: var(--black);
+  font-size: var(--text-small);
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+/* ---- Buttons ---- */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--tap-size);
+  padding: var(--space-2) var(--space-6);
+  border: 2px solid transparent;
+  border-radius: var(--round-full);
+  background: var(--red);
+  color: var(--white);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+}
+
+.button:hover {
+  background: var(--red-dark);
+}
+
+.button.yellow {
+  background: var(--yellow);
+  color: var(--black);
+}
+
+.button.yellow:hover {
+  background: var(--white);
+}
+
+.button.plain {
+  border-color: var(--black);
+  background: var(--white);
+  color: var(--black);
+}
+
+.button.plain:hover {
+  background: var(--yellow);
+}
+
+.button.small {
+  flex-shrink: 0;
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-small);
+}
+
+.button.wide {
+  width: 100%;
+  min-height: 3.5rem;
+  font-size: 1.125rem;
+}
+
+/* Comes after the colours above, so it always wins. */
+.button:disabled {
+  border-color: transparent;
+  background: var(--line);
+  color: var(--grey);
+  cursor: default;
+}
+
+/* For a button that is really a label around a hidden file box. */
+.button:focus-within {
+  outline: 3px solid var(--black);
+  outline-offset: 3px;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.quantity-picker {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  border-radius: var(--round-full);
+  background: var(--black);
+  color: var(--white);
+}
+
+.quantity-picker button {
+  display: grid;
+  place-items: center;
+  width: var(--tap-size);
+  height: var(--tap-size);
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--yellow);
+}
+
+.quantity-picker button:disabled {
+  color: var(--grey);
+  cursor: default;
+}
+
+.quantity-picker span {
+  min-width: 1.5rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+/* ---- Cards ---- */
+
+.card {
+  padding: var(--space-4);
+  border-radius: var(--round);
+  background: var(--white);
+  box-shadow: var(--shadow);
+}
+
+.item-picture {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: var(--round-small);
+  background: var(--yellow-soft);
+  color: var(--red);
+  object-fit: cover;
+}
+
+.price {
+  font-weight: 800;
+}
+
+.hint {
+  color: var(--grey);
+  font-size: var(--text-small);
+}
+
+/* Sold out is always written in words too, not shown by colour alone. */
+.sold-out-label {
+  display: inline-block;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--round-full);
+  background: var(--black);
+  color: var(--white);
+  font-size: var(--text-small);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 2px dashed var(--line);
+}
+
+.total strong {
+  font-size: var(--text-title);
+  font-weight: 800;
+}
+
+/* ---- Messages ---- */
+
+.notice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-left: 0.375rem solid var(--yellow);
+  border-radius: var(--round-small);
+  background: var(--black);
+  color: var(--white);
+}
+
+.notice svg {
+  color: var(--yellow);
+}
+
+.notice.problem-notice {
+  border-left-color: var(--red);
+  background: var(--red-soft);
+  color: var(--black);
+}
+
+.notice.problem-notice svg {
+  color: var(--red);
+}
+
+.problem {
+  color: var(--red-dark);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+/* Loading, errors and empty pages. */
+.message {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  padding: var(--space-12) var(--space-4);
+  text-align: center;
+}
+
+.message h1 {
+  font-size: var(--text-title);
+}
+
+.message-icon {
+  display: grid;
+  place-items: center;
+  width: 5rem;
+  height: 5rem;
+  border-radius: 50%;
+  background: var(--yellow);
+  color: var(--red);
+}
+
+.message-icon.loading {
+  animation: glow 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes glow {
+  to {
+    background: var(--yellow-soft);
+    transform: scale(0.92);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .message-icon.loading {
+    animation: none;
+  }
+}
+
+/* ---- Forms ---- */
+
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.field {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+/* Text smaller than 16px makes iPhones zoom in when you tap the box. */
+.field input,
+.field select {
+  width: 100%;
+  min-width: 0;
+  min-height: 3.25rem;
+  padding: var(--space-2) var(--space-4);
+  border: 2px solid var(--line);
+  border-radius: var(--round-small);
+  background: var(--white);
+  color: var(--black);
+  font-size: var(--text-normal);
+  font-weight: 400;
+}
+
+.field input:hover,
+.field select:hover {
+  border-color: var(--grey);
+}
+
+.field input:focus,
+.field select:focus {
+  border-color: var(--black);
+  outline: 3px solid var(--yellow);
+  outline-offset: 0;
+}
+
+.field input[aria-invalid="true"] {
+  border-color: var(--red);
+  background: var(--red-soft);
+}
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--tap-size);
+  font-weight: 600;
+}
+
+.checkbox input {
+  width: 1.5rem;
+  height: 1.5rem;
+  accent-color: var(--red);
+}

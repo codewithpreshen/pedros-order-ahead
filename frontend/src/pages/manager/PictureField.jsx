@@ -1,3 +1,4 @@
+import { ImagePlus, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 import ItemPicture from "../../components/ItemPicture.jsx";
@@ -27,9 +28,10 @@ export default function PictureField({ picture, onChange, problem }) {
   return (
     <div className="picture-field">
       <strong>Picture (optional)</strong>
-      <div className="row-buttons">
-        <ItemPicture url={picture} />
-        <label className="button plain">
+      <div className="button-row">
+        {picture && <ItemPicture url={picture} />}
+        <label className="button plain small">
+          <ImagePlus aria-hidden="true" size={18} />
           {picture ? "Change picture" : "Choose picture"}
           <input
             className="visually-hidden"
@@ -41,9 +43,10 @@ export default function PictureField({ picture, onChange, problem }) {
         {picture && (
           <button
             type="button"
-            className="button plain"
+            className="button plain small"
             onClick={() => onChange(null)}
           >
+            <Trash2 aria-hidden="true" size={18} />
             Remove picture
           </button>
         )}

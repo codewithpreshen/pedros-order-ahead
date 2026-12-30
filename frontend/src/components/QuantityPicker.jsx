@@ -1,3 +1,5 @@
+import { Minus, Plus } from "lucide-react";
+
 import { MAX_QUANTITY } from "../useCart.js";
 
 // An "Add" button that turns into - 1 + once the item is in the cart.
@@ -9,6 +11,7 @@ export default function QuantityPicker({ name, quantity, onChange }) {
         aria-label={`Add ${name}`}
         onClick={() => onChange(1)}
       >
+        <Plus aria-hidden="true" size={18} strokeWidth={3} />
         Add
       </button>
     );
@@ -19,7 +22,7 @@ export default function QuantityPicker({ name, quantity, onChange }) {
         aria-label={`One less ${name}`}
         onClick={() => onChange(quantity - 1)}
       >
-        −
+        <Minus aria-hidden="true" size={18} strokeWidth={3} />
       </button>
       <span aria-live="polite">{quantity}</span>
       <button
@@ -27,7 +30,7 @@ export default function QuantityPicker({ name, quantity, onChange }) {
         disabled={quantity >= MAX_QUANTITY}
         onClick={() => onChange(quantity + 1)}
       >
-        +
+        <Plus aria-hidden="true" size={18} strokeWidth={3} />
       </button>
     </div>
   );

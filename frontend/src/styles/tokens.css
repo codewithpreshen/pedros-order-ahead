@@ -1,0 +1,47 @@
+/* Every colour, size and shape is named here once. Change it here and the
+   whole app changes. */
+:root {
+  /* Pedros colours, taken from the website. */
+  --red: #e31019;
+  --red-dark: #b50b12;
+  --yellow: #fff028;
+  --black: #17110f;
+  --white: #ffffff;
+
+  /* Quiet colours that let the brand colours stand out. */
+  --cream: #fbf7f0;
+  --yellow-soft: #fff9b8;
+  --red-soft: #fde6e5;
+  --line: #e6dcd2;
+  --grey: #645a55;
+
+  /* Only ever means "go": ready to collect, or on sale. */
+  --green: #14713d;
+
+  --font: "Poppins", system-ui, sans-serif;
+  --text-small: 0.875rem;
+  --text-normal: 1rem;
+  --text-large: 1.25rem;
+  --text-title: 1.5rem;
+  --text-hero: clamp(2rem, 7vw, 3.75rem);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+
+  --round: 1rem;
+  --round-small: 0.625rem;
+  --round-full: 999px;
+  --shadow: 0 1px 2px rgb(23 17 15 / 8%), 0 6px 20px rgb(23 17 15 / 7%);
+
+  /* The slanted yellow block behind labels, like "Order now" on the website. */
+  --slant: polygon(0 14%, 100% 0, 100% 100%, 0 86%);
+
+  --tap-size: 3rem; /* 48px, so everything is easy to tap. */
+  --bar-height: 4rem;
+  --page-width: 72rem;
+}

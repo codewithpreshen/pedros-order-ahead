@@ -1,6 +1,8 @@
+import { RefreshCw } from "lucide-react";
 import { useState } from "react";
 
 import LoadingOrError from "../../components/LoadingOrError.jsx";
+import Notice from "../../components/Notice.jsx";
 import { formatRand } from "../../money.js";
 import { useApi } from "../../useApi.js";
 
@@ -22,7 +24,14 @@ export default function SalesSummary({ managerPath }) {
 
   return (
     <>
-      <div className="date-range">
+      <div className="page-title">
+        <h2>Sales</h2>
+        <button className="button plain" onClick={refresh}>
+          <RefreshCw aria-hidden="true" size={18} />
+          Refresh
+        </button>
+      </div>
+      <div className="card date-range">
         <DateField
           label="From"
           value={dates.from}
@@ -35,13 +44,18 @@ export default function SalesSummary({ managerPath }) {
         />
       </div>
 
+      {summary && error && (
+        <Notice isProblem>
+          No connection. These figures may be out of date.
+        </Notice>
+      )}
       {summary && <SummaryDetails summary={summary} />}
       {!summary && error?.status === 422 && (
-        <p className="problem" role="alert">
+        <Notice isProblem>
           {dates.from && dates.to && dates.from > dates.to
             ? "The From date must be on or before the To date."
             : "Please choose both dates, from 2020 onwards."}
-        </p>
+        </Notice>
       )}
       {!summary && error?.status !== 422 && (
         <LoadingOrError
@@ -49,11 +63,6 @@ export default function SalesSummary({ managerPath }) {
           retry={refresh}
           notFoundText="We can't find that store"
         />
-      )}
-      {summary && (
-        <button className="button" onClick={refresh}>
-          Refresh
-        </button>
       )}
     </>
   );
@@ -75,6 +84,9 @@ function DateField({ label, value, onChange }) {
 }
 
 function SummaryDetails({ summary }) {
+  // The first item sold the most, so every bar is compared with it.
+  const mostSold = summary.top_items[0]?.quantity;
+
   return (
     <>
       <div className="figures">
@@ -82,6 +94,7 @@ function SummaryDetails({ summary }) {
           title="Sales"
           value={formatRand(summary.sales_cents)}
           note={`${countOrders(summary.collected_count)} collected`}
+          isMain
         />
         <Figure
           title="Not collected"
@@ -94,25 +107,33 @@ function SummaryDetails({ summary }) {
         counter.
       </p>
 
-      <h2>Top items</h2>
-      {summary.top_items.length === 0 ? (
-        <p>No collected orders.</p>
-      ) : (
-        <ol className="top-items">
-          {summary.top_items.map((item) => (
-            <li key={item.item_name}>
-              {item.item_name} <strong>× {item.quantity}</strong>
-            </li>
-          ))}
-        </ol>
-      )}
+      <section className="card">
+        <h3 className="category-title">Top items</h3>
+        {summary.top_items.length === 0 ? (
+          <p>No collected orders.</p>
+        ) : (
+          <ol className="plain-list top-items">
+            {summary.top_items.map((item) => (
+              <li key={item.item_name}>
+                <span>{item.item_name}</span>
+                <strong>{item.quantity} sold</strong>
+                <span className="bar" aria-hidden="true">
+                  <span
+                    style={{ width: `${(item.quantity / mostSold) * 100}%` }}
+                  />
+                </span>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
     </>
   );
 }
 
-function Figure({ title, value, note }) {
+function Figure({ title, value, note, isMain = false }) {
   return (
-    <div className="figure">
+    <div className={isMain ? "card figure main-figure" : "card figure"}>
       <span>{title}</span>
       <strong>{value}</strong>
       <span>{note}</span>

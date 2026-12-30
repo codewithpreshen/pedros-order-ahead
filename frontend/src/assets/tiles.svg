@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="40" viewBox="0 0 240 40">
+  <!-- Six 40 x 40 tiles that repeat along the bottom of each page. -->
+  <path fill="#e31019" d="M0 0h40v40H0z"/>
+  <path fill="#fff028" d="M20 3l5 12 12 5-12 5-5 12-5-12-12-5 12-5z"/>
+
+  <path fill="#fff" d="M40 0h40v40H40z"/>
+  <path fill="#17110f" d="M60 0l20 20-20 20-20-20z"/>
+  <path fill="#fff" d="M60 9l11 11-11 11-11-11z"/>
+  <path fill="#e31019" d="M60 15l5 5-5 5-5-5z"/>
+
+  <path fill="#fff028" d="M80 0h40v40H80z"/>
+  <path fill="#e31019" d="M80 0a40 40 0 0 1 40 40H80z"/>
+  <path fill="#fff" d="M80 18a22 22 0 0 1 22 22H80z"/>
+
+  <path fill="#17110f" d="M120 0h40v40h-40z"/>
+  <path fill="#fff" d="M120 0h10l-10 10zM140 0h10l-30 30V20zM160 0v10l-30 30h-10zM160 20v10l-10 10h-10z"/>
+
+  <path fill="#e31019" d="M160 0h40v40h-40z"/>
+  <path fill="#fff" d="M180 0a20 20 0 0 1-20 20A20 20 0 0 1 180 40a20 20 0 0 1 20-20A20 20 0 0 1 180 0z"/>
+  <circle cx="180" cy="20" r="4" fill="#17110f"/>
+
+  <path fill="#fff" d="M200 0h40v40h-40z"/>
+  <path fill="#fff028" d="M200 0h40l-40 40z"/>
+  <path fill="#17110f" d="M240 40h-20l20-20z"/>
+</svg>

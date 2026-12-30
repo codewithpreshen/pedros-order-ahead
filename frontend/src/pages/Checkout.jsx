@@ -1,10 +1,15 @@
+import { ArrowLeft, ShoppingBag } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 
 import { postJson } from "../api.js";
-import LoadingOrError from "../components/LoadingOrError.jsx";
+import ItemPicture from "../components/ItemPicture.jsx";
+import LoadingPage from "../components/LoadingPage.jsx";
+import Notice from "../components/Notice.jsx";
 import QuantityPicker from "../components/QuantityPicker.jsx";
 import TextField from "../components/TextField.jsx";
+import TileStrip from "../components/TileStrip.jsx";
+import TopBar from "../components/TopBar.jsx";
 import { formatRand } from "../money.js";
 import { save } from "../storage.js";
 import { useApi } from "../useApi.js";
@@ -23,13 +28,11 @@ export default function Checkout({ slug }) {
 
   if (!menu) {
     return (
-      <main className="page">
-        <LoadingOrError
-          error={menuError}
-          retry={refresh}
-          notFoundText="We can't find that store"
-        />
-      </main>
+      <LoadingPage
+        error={menuError}
+        retry={refresh}
+        notFoundText="We can't find that store"
+      />
     );
   }
 
@@ -88,16 +91,29 @@ export default function Checkout({ slug }) {
 
   return (
     <>
-      <header className="top-bar">
-        <h1>Your order · {menu.store.name}</h1>
-        <Link to={`/${slug}`}>Back to menu</Link>
-      </header>
+      <TopBar title={`Your order · ${menu.store.name}`}>
+        <Link className="bar-link" to={`/${slug}`}>
+          <ArrowLeft aria-hidden="true" size={18} />
+          Back to menu
+        </Link>
+      </TopBar>
 
-      <main className="page">
-        {lines.length === 0 ? (
-          <p>Your cart is empty.</p>
-        ) : (
-          <>
+      {lines.length === 0 ? (
+        <main className="page">
+          <div className="message">
+            <span className="message-icon">
+              <ShoppingBag aria-hidden="true" size={40} />
+            </span>
+            <p>Your cart is empty.</p>
+            <Link className="button" to={`/${slug}`}>
+              Browse the menu
+            </Link>
+          </div>
+        </main>
+      ) : (
+        <main className="page checkout">
+          <section className="card">
+            <h2>Your meal</h2>
             <ul className="plain-list">
               {lines.map((line) => (
                 <CartLine
@@ -113,45 +129,43 @@ export default function Checkout({ slug }) {
               <span>Total</span>
               <strong>{formatRand(totalCents)}</strong>
             </p>
+          </section>
 
-            <form onSubmit={placeOrder}>
-              <TextField
-                label="First name"
-                value={name}
-                onChange={setName}
-                problem={error?.fields?.customer_name}
-                maxLength={40}
-                autoComplete="given-name"
-              />
-              <TextField
-                label="Mobile number"
-                value={mobile}
-                onChange={setMobile}
-                problem={error?.fields?.mobile}
-                maxLength={20}
-                type="tel"
-                autoComplete="tel-national"
-              />
+          <form className="card form" onSubmit={placeOrder}>
+            <h2>Your details</h2>
+            <TextField
+              label="First name"
+              value={name}
+              onChange={setName}
+              problem={error?.fields?.customer_name}
+              maxLength={40}
+              autoComplete="given-name"
+            />
+            <TextField
+              label="Mobile number"
+              value={mobile}
+              onChange={setMobile}
+              problem={error?.fields?.mobile}
+              maxLength={20}
+              type="tel"
+              autoComplete="tel-national"
+            />
 
-              {error && (
-                <p className="problem" role="alert">
-                  {getErrorText(error)}
-                </p>
-              )}
-              {hasSoldOutItem && (
-                <p className="problem">Remove the sold-out item to continue.</p>
-              )}
-              <button
-                className="button wide"
-                disabled={isSending || hasSoldOutItem}
-              >
-                {isSending ? "Placing order…" : "Place order"}
-              </button>
-              <p className="hint">Pay at the counter when you collect.</p>
-            </form>
-          </>
-        )}
-      </main>
+            {error && <Notice isProblem>{getErrorText(error)}</Notice>}
+            {hasSoldOutItem && (
+              <p className="problem">Remove the sold-out item to continue.</p>
+            )}
+            <button
+              className="button wide"
+              disabled={isSending || hasSoldOutItem}
+            >
+              {isSending ? "Placing order…" : "Place order"}
+            </button>
+            <p className="hint">Pay at the counter when you collect.</p>
+          </form>
+        </main>
+      )}
+      <TileStrip />
     </>
   );
 }
@@ -159,11 +173,12 @@ export default function Checkout({ slug }) {
 function CartLine({ line, onChange }) {
   const { item, quantity } = line;
   return (
-    <li className={item.sold_out ? "item-row sold-out" : "item-row"}>
-      <div>
+    <li className={item.sold_out ? "cart-line sold-out" : "cart-line"}>
+      <ItemPicture url={item.image_url} category={item.category} />
+      <div className="cart-line-text">
         <h3>{item.name}</h3>
-        <strong>{formatRand(item.price_cents * quantity)}</strong>
-        {item.sold_out && <span className="sold-out-label"> Sold out</span>}
+        <span className="price">{formatRand(item.price_cents * quantity)}</span>
+        {item.sold_out && <span className="sold-out-label">Sold out</span>}
       </div>
       {item.sold_out ? (
         <button

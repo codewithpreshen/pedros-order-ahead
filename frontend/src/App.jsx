@@ -1,5 +1,6 @@
-import { Link, Route, Routes, useParams } from "react-router";
+import { Route, Routes, useParams } from "react-router";
 
+import LoadingPage from "./components/LoadingPage.jsx";
 import Checkout from "./pages/Checkout.jsx";
 import Kitchen from "./pages/Kitchen.jsx";
 import Manager from "./pages/Manager.jsx";
@@ -32,12 +33,5 @@ function ForStore({ Page }) {
 }
 
 function PageNotFound() {
-  return (
-    <main className="page">
-      <h1>Page not found</h1>
-      <Link className="button" to="/">
-        Choose a store
-      </Link>
-    </main>
-  );
+  return <LoadingPage error={{ status: 404 }} notFoundText="Page not found" />;
 }

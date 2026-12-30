@@ -1,3 +1,4 @@
+import { ArrowRight, ReceiptText } from "lucide-react";
 import { Link } from "react-router";
 
 import { load } from "../storage.js";
@@ -9,8 +10,10 @@ export default function LastOrderLink() {
   if (!order) return null;
 
   return (
-    <Link className="notice" to={`/order/${order.token}`}>
-      Follow your last order, number {order.number}
+    <Link className="notice last-order" to={`/order/${order.token}`}>
+      <ReceiptText aria-hidden="true" />
+      <strong>Follow your last order, number {order.number}</strong>
+      <ArrowRight aria-hidden="true" />
     </Link>
   );
 }

@@ -1,0 +1,156 @@
+/* Big enough to read from the grill and to tap with a knuckle. */
+
+.kitchen {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: var(--space-8);
+  padding: var(--space-6) var(--space-4);
+}
+
+.kitchen h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  color: var(--black);
+}
+
+.order-count {
+  display: grid;
+  place-items: center;
+  min-width: 2.75rem;
+  height: 2.75rem;
+  padding: 0 var(--space-3);
+  border-radius: var(--round-full);
+  background: var(--black);
+  color: var(--yellow);
+}
+
+.kitchen-empty {
+  padding: var(--space-8) var(--space-4);
+  border: 3px dashed var(--line);
+  border-radius: var(--round);
+  color: var(--grey);
+  font-size: var(--text-large);
+  text-align: center;
+}
+
+@media (min-width: 45rem) {
+  .kitchen {
+    grid-template-columns: 2fr 1fr;
+    gap: var(--space-6);
+  }
+}
+
+/* Reads left to right, then down, so the oldest order is always first. */
+.tickets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  align-items: start;
+  gap: var(--space-4);
+}
+
+/* --status is the colour of the top and the button. Each status sets it. */
+.ticket {
+  --status: var(--red);
+  --status-text: var(--white);
+
+  overflow: hidden;
+  border: 3px solid var(--status);
+  border-radius: var(--round);
+  background: var(--white);
+  box-shadow: var(--shadow);
+}
+
+.ticket.preparing {
+  --status: var(--yellow);
+  --status-text: var(--black);
+
+  border-color: var(--black);
+}
+
+.ticket.ready {
+  --status: var(--green);
+}
+
+.ticket-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  background: var(--status);
+  color: var(--status-text);
+  font-size: var(--text-large);
+  font-weight: 600;
+}
+
+.ticket-number {
+  font-size: 3.25rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.ticket-name {
+  flex: 1;
+  min-width: 5rem;
+  overflow-wrap: anywhere;
+}
+
+.ticket-time {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  white-space: nowrap;
+}
+
+.ticket-items {
+  padding: var(--space-4);
+  font-size: 1.5rem;
+  line-height: 1.35;
+}
+
+.ticket-items li + li {
+  margin-top: var(--space-2);
+}
+
+.ticket-items strong {
+  color: var(--red);
+  font-weight: 800;
+}
+
+.ticket .button {
+  display: flex;
+  width: calc(100% - 2 * var(--space-4));
+  min-height: 4.75rem;
+  margin: 0 var(--space-4) var(--space-4);
+  border-color: var(--black);
+  background: var(--status);
+  color: var(--status-text);
+  font-size: 1.625rem;
+  font-weight: 800;
+}
+
+.ticket.received .button,
+.ticket.ready .button {
+  border-color: var(--status);
+}
+
+/* Keeps its colour while locked, so the screen doesn't flash at every tap. */
+.ticket .button:disabled {
+  opacity: 0.45;
+}
+
+.alarm {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--black);
+  color: var(--yellow);
+  font-size: var(--text-title);
+  font-weight: 800;
+  text-align: center;
+}

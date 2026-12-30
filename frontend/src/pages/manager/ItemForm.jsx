@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { postJson, putJson } from "../../api.js";
+import Notice from "../../components/Notice.jsx";
 import TextField from "../../components/TextField.jsx";
 import { parseRand } from "../../money.js";
 import { getNewPictureData } from "../../pictures.js";
@@ -60,7 +61,7 @@ export default function ItemForm({
   }
 
   return (
-    <form className="item-form" onSubmit={save}>
+    <form className="card form item-form" onSubmit={save}>
       <h3>{item ? `Edit ${item.name}` : "New item"}</h3>
       <TextField
         label="Name"
@@ -111,11 +112,9 @@ export default function ItemForm({
       </label>
 
       {error?.message && (
-        <p className="problem" role="alert">
-          {error.message}
-        </p>
+        <Notice isProblem>{error.message}</Notice>
       )}
-      <div className="row-buttons">
+      <div className="button-row">
         <button className="button" disabled={isSaving}>
           {isSaving ? "Saving…" : "Save for both stores"}
         </button>
