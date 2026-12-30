@@ -10,6 +10,12 @@ export class ApiError extends Error {
   }
 }
 
+// True if one of these boxes already shows what is wrong, so that the page
+// doesn't need to say it a second time.
+export function isShownAtField(error, fieldNames) {
+  return fieldNames.some((name) => error?.fields?.[name]);
+}
+
 export function getJson(path) {
   return send(path);
 }

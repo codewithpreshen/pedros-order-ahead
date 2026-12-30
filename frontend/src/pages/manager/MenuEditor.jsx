@@ -1,20 +1,32 @@
 import { Pencil, Plus } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { putJson } from "../../api.js";
 import ItemPicture from "../../components/ItemPicture.jsx";
 import Notice from "../../components/Notice.jsx";
+import Toast from "../../components/Toast.jsx";
 import { formatRand } from "../../money.js";
 import ItemForm from "./ItemForm.jsx";
 
 const NEW_ITEM = "new";
+const TOAST_MS = 4000;
 
 export default function MenuEditor({ menu, managerPath, onSaved }) {
   // The id of the item being edited, NEW_ITEM, or null for none.
   const [editing, setEditing] = useState(null);
 
+  // When the last save happened, or null once its message has gone.
+  const [savedAt, setSavedAt] = useState(null);
+
+  useEffect(() => {
+    if (savedAt === null) return;
+    const timer = setTimeout(() => setSavedAt(null), TOAST_MS);
+    return () => clearTimeout(timer);
+  }, [savedAt]);
+
   function handleSaved() {
     setEditing(null);
+    setSavedAt(Date.now());
     onSaved();
   }
 
@@ -41,6 +53,7 @@ export default function MenuEditor({ menu, managerPath, onSaved }) {
         pictures and hidden items change at <strong>both stores</strong>.
       </Notice>
       {editing === NEW_ITEM && <ItemForm {...formProps} />}
+      <Toast message={savedAt && "Saved for both stores"} />
 
       {menu.categories.map((category) => (
         <section key={category} className="card">

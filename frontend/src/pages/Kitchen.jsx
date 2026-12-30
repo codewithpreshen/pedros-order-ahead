@@ -8,11 +8,12 @@ import { useApi } from "../useApi.js";
 
 const REFRESH_MS = 5000;
 const LOCK_MS = 1000;
+const LATE_MINUTES = 15;
 
 const BUTTON_TEXT = {
   received: "Start cooking",
-  preparing: "Ready",
-  ready: "Collected",
+  preparing: "Mark as ready",
+  ready: "Mark as collected",
 };
 
 const STATUS_TEXT = {
@@ -112,10 +113,7 @@ function OrderColumn({ title, emptyText, orders, isLocked, onMoveAlong }) {
                 <small>Order</small> {order.order_number}
               </strong>
               <span className="ticket-status">{STATUS_TEXT[order.status]}</span>
-              <span className="ticket-time">
-                <Clock aria-hidden="true" size={20} strokeWidth={2.5} />
-                {order.waiting_minutes} min
-              </span>
+              <WaitingTime order={order} />
             </div>
             <ul className="plain-list ticket-items">
               {order.items.map((item) => (
@@ -137,4 +135,22 @@ function OrderColumn({ title, emptyText, orders, isLocked, onMoveAlong }) {
       </ul>
     </section>
   );
+}
+
+function WaitingTime({ order }) {
+  // A ready order is waiting for the customer, not for Sipho.
+  const isLate =
+    order.status !== "ready" && order.waiting_minutes >= LATE_MINUTES;
+  return (
+    <span className={isLate ? "ticket-time late" : "ticket-time"}>
+      {!isLate && <Clock aria-hidden="true" size={20} strokeWidth={2.5} />}
+      {formatWaiting(order.waiting_minutes)}
+    </span>
+  );
+}
+
+function formatWaiting(minutes) {
+  if (minutes < 1) return "Just in";
+  if (minutes < 60) return `${minutes} min`;
+  return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
 }

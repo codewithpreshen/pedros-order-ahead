@@ -7,6 +7,7 @@ import Notice from "../components/Notice.jsx";
 import TileStrip from "../components/TileStrip.jsx";
 import TopBar from "../components/TopBar.jsx";
 import { formatRand } from "../money.js";
+import { forget, load } from "../storage.js";
 import { useApi } from "../useApi.js";
 
 const REFRESH_MS = 8000;
@@ -50,6 +51,13 @@ export default function OrderStatus() {
       document.title = "Pedros Order-Ahead";
     };
   }, [headline]);
+
+  // Once it's collected, stop offering "Follow your last order". Thandi may
+  // have placed a newer order since, and that one must be kept.
+  const isDone = order?.status === "collected";
+  useEffect(() => {
+    if (isDone && load("last-order")?.token === token) forget("last-order");
+  }, [isDone, token]);
 
   if (!order) {
     return (

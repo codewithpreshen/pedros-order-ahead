@@ -2,7 +2,7 @@ import { ArrowLeft, ShoppingBag } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 
-import { postJson } from "../api.js";
+import { isShownAtField, postJson } from "../api.js";
 import ItemPicture from "../components/ItemPicture.jsx";
 import LoadingPage from "../components/LoadingPage.jsx";
 import Notice from "../components/Notice.jsx";
@@ -143,6 +143,7 @@ export default function Checkout({ slug }) {
             />
             <TextField
               label="Mobile number"
+              hint="For example 082 123 4567"
               value={mobile}
               onChange={setMobile}
               problem={error?.fields?.mobile}
@@ -151,7 +152,9 @@ export default function Checkout({ slug }) {
               autoComplete="tel-national"
             />
 
-            {error && <Notice isProblem>{getErrorText(error)}</Notice>}
+            {error && !isShownAtField(error, ["customer_name", "mobile"]) && (
+              <Notice isProblem>{getErrorText(error)}</Notice>
+            )}
             {hasSoldOutItem && (
               <p className="problem">Remove the sold-out item to continue.</p>
             )}

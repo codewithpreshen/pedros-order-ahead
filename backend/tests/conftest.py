@@ -55,12 +55,12 @@ def place_order(client, db):
     """A function that places a small order and returns it from the database."""
     chicken = db.scalar(select(MenuItem).where(MenuItem.name == "Half Chicken"))
 
-    def place(store="umhlanga", name="Thandi"):
+    def place(store="umhlanga"):
         response = client.post(
             f"/api/stores/{store}/orders",
             json={
                 "idempotency_key": str(uuid4()),
-                "customer_name": name,
+                "customer_name": "Thandi",
                 "mobile": "0821234567",
                 "items": [{"menu_item_id": chicken.id, "quantity": 2}],
                 "expected_total_cents": 2 * chicken.price_cents,

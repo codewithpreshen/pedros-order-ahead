@@ -24,14 +24,15 @@ def advance(client, order_id, from_status, store="umhlanga"):
     )
 
 
-def test_kitchen_sees_what_to_cook(client, place_order):
+def test_kitchen_sees_what_to_cook_and_nothing_about_the_customer(
+    client, place_order
+):
     order = place_order()
 
     assert get_orders(client) == [
         {
             "id": order.id,
             "order_number": 1,
-            "customer_name": "Thandi",
             "status": "received",
             "waiting_minutes": 0,
             "items": [{"item_name": "Half Chicken", "quantity": 2}],
@@ -40,14 +41,14 @@ def test_kitchen_sees_what_to_cook(client, place_order):
 
 
 def test_longest_waiting_order_comes_first(client, db, place_order):
-    place_order(name="Second")
-    first = place_order(name="First")
+    second = place_order()
+    first = place_order()
     first.created_at = utc_now() - timedelta(minutes=12, seconds=30)
     db.commit()
 
     orders = get_orders(client)
 
-    assert [order["customer_name"] for order in orders] == ["First", "Second"]
+    assert [order["id"] for order in orders] == [first.id, second.id]
     assert orders[0]["waiting_minutes"] == 12
 
 
@@ -112,14 +113,14 @@ def test_steps_cannot_be_skipped(client, db, place_order):
 
 
 def test_each_kitchen_only_sees_its_own_orders(client, place_order):
-    place_order("umhlanga", "Umhlanga customer")
-    place_order("pinetown", "Pinetown customer")
+    umhlanga_order = place_order("umhlanga")
+    pinetown_order = place_order("pinetown")
 
     umhlanga = get_orders(client, "umhlanga")
     pinetown = get_orders(client, "pinetown")
 
-    assert [order["customer_name"] for order in umhlanga] == ["Umhlanga customer"]
-    assert [order["customer_name"] for order in pinetown] == ["Pinetown customer"]
+    assert [order["id"] for order in umhlanga] == [umhlanga_order.id]
+    assert [order["id"] for order in pinetown] == [pinetown_order.id]
 
 
 def test_a_kitchen_cannot_move_the_other_stores_order(client, db, place_order):

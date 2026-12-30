@@ -1,11 +1,14 @@
 import { useState } from "react";
 
-import { postJson, putJson } from "../../api.js";
+import { isShownAtField, postJson, putJson } from "../../api.js";
 import Notice from "../../components/Notice.jsx";
 import TextField from "../../components/TextField.jsx";
 import { parseRand } from "../../money.js";
 import { getNewPictureData } from "../../pictures.js";
 import PictureField from "./PictureField.jsx";
+
+// The fields that show their own problem.
+const FIELD_NAMES = ["name", "description", "price_cents", "new_image"];
 
 // Adds a new item, or changes one if "item" is given.
 export default function ItemForm({
@@ -111,7 +114,7 @@ export default function ItemForm({
         Show to customers
       </label>
 
-      {error?.message && (
+      {error?.message && !isShownAtField(error, FIELD_NAMES) && (
         <Notice isProblem>{error.message}</Notice>
       )}
       <div className="button-row">

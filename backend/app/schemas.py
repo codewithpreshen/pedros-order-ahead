@@ -79,12 +79,11 @@ class KitchenItemOut(BaseModel):
 
 
 class KitchenOrderOut(BaseModel):
-    """Only what Sipho needs. No prices or mobile numbers, because there are no
-    logins and anyone could open this screen."""
+    """Only what Sipho needs. No prices or customer details, because there are
+    no logins and anyone could open this screen."""
 
     id: int
     order_number: int
-    customer_name: str
     status: str
     waiting_minutes: int
     items: list[KitchenItemOut]

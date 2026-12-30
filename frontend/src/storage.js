@@ -13,6 +13,14 @@ export function load(name) {
   }
 }
 
+export function forget(name) {
+  try {
+    localStorage.removeItem(name);
+  } catch {
+    // The browser blocks storage, so nothing was saved anyway.
+  }
+}
+
 export function save(name, value) {
   try {
     localStorage.setItem(name, JSON.stringify({ savedAt: Date.now(), value }));

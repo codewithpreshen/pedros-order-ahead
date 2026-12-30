@@ -97,6 +97,7 @@
   display: block;
   font-size: var(--text-small);
   font-weight: 600;
+  letter-spacing: normal;
 }
 
 .ticket-status {
@@ -110,6 +111,13 @@
   align-items: center;
   gap: var(--space-1);
   white-space: nowrap;
+}
+
+.ticket-time.late {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--round-full);
+  background: var(--black);
+  color: var(--yellow);
 }
 
 .ticket-items {
