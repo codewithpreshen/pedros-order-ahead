@@ -1,0 +1,118 @@
+import { useState } from "react";
+
+import { postJson, putJson } from "../../api.js";
+import TextField from "../../components/TextField.jsx";
+import { parseRand } from "../../money.js";
+
+// Adds a new item, or changes one if "item" is given.
+export default function ItemForm({
+  item,
+  managerPath,
+  categories,
+  onSaved,
+  onCancel,
+}) {
+  const [name, setName] = useState(item?.name ?? "");
+  const [description, setDescription] = useState(item?.description ?? "");
+  const [category, setCategory] = useState(item?.category ?? categories[0]);
+  const [price, setPrice] = useState(
+    item ? (item.price_cents / 100).toFixed(2) : "",
+  );
+  const [isActive, setIsActive] = useState(item?.is_active ?? true);
+  const [isSaving, setIsSaving] = useState(false);
+  const [error, setError] = useState(null);
+
+  async function save(event) {
+    event.preventDefault();
+    if (isSaving) return;
+
+    const priceCents = parseRand(price);
+    if (priceCents === null) {
+      setError({ fields: { price_cents: "Type a price like 79.90." } });
+      return;
+    }
+
+    setIsSaving(true);
+    setError(null);
+    const data = {
+      name,
+      description,
+      category,
+      price_cents: priceCents,
+      is_active: isActive,
+    };
+    try {
+      if (item) {
+        await putJson(`${managerPath}/menu/${item.id}`, data);
+      } else {
+        await postJson(`${managerPath}/menu`, data);
+      }
+      onSaved(); // Closes this form.
+    } catch (problem) {
+      setError(problem);
+      setIsSaving(false);
+    }
+  }
+
+  return (
+    <form className="item-form" onSubmit={save}>
+      <h3>{item ? `Edit ${item.name}` : "New item"}</h3>
+      <TextField
+        label="Name"
+        value={name}
+        onChange={setName}
+        problem={error?.fields?.name}
+        maxLength={80}
+      />
+      <TextField
+        label="Description (optional)"
+        value={description}
+        onChange={setDescription}
+        problem={error?.fields?.description}
+        maxLength={200}
+        required={false}
+      />
+      <label className="field">
+        Category
+        <select
+          value={category}
+          onChange={(event) => setCategory(event.target.value)}
+        >
+          {categories.map((option) => (
+            <option key={option}>{option}</option>
+          ))}
+        </select>
+      </label>
+      <TextField
+        label="Price in rand"
+        value={price}
+        onChange={setPrice}
+        problem={error?.fields?.price_cents}
+        maxLength={12}
+        inputMode="decimal"
+      />
+      <label className="checkbox">
+        <input
+          type="checkbox"
+          checked={isActive}
+          onChange={(event) => setIsActive(event.target.checked)}
+        />
+        Show to customers
+      </label>
+
+      {error?.message && (
+        <p className="problem" role="alert">
+          {error.message}
+        </p>
+      )}
+      <div className="row-buttons">
+        <button className="button" disabled={isSaving}>
+          {isSaving ? "Saving…" : "Save for both stores"}
+        </button>
+        <button type="button" className="button plain" onClick={onCancel}>
+          Cancel
+        </button>
+      </div>
+    </form>
+  );
+}

@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router";
 import { postJson } from "../api.js";
 import LoadingOrError from "../components/LoadingOrError.jsx";
 import QuantityPicker from "../components/QuantityPicker.jsx";
+import TextField from "../components/TextField.jsx";
 import { formatRand } from "../money.js";
 import { save } from "../storage.js";
 import { useApi } from "../useApi.js";
@@ -180,23 +181,6 @@ function CartLine({ line, onChange }) {
         />
       )}
     </li>
-  );
-}
-
-// "...inputProps" passes everything else, such as maxLength, to the input.
-function TextField({ label, value, onChange, problem, ...inputProps }) {
-  return (
-    <label className="field">
-      {label}
-      <input
-        required
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        aria-invalid={Boolean(problem)}
-        {...inputProps}
-      />
-      {problem && <span className="problem">{problem}</span>}
-    </label>
   );
 }
 

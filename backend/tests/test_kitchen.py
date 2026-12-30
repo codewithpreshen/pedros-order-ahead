@@ -3,36 +3,12 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from threading import Barrier
-from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import select
 
 from app.main import app
-from app.models import MenuItem, Order, utc_now
-
-
-@pytest.fixture
-def place_order(client, db):
-    """A function that places a small order and returns it from the database."""
-    chicken = db.scalar(select(MenuItem).where(MenuItem.name == "Half Chicken"))
-
-    def place(store="umhlanga", name="Thandi"):
-        response = client.post(
-            f"/api/stores/{store}/orders",
-            json={
-                "idempotency_key": str(uuid4()),
-                "customer_name": name,
-                "mobile": "0821234567",
-                "items": [{"menu_item_id": chicken.id, "quantity": 2}],
-                "expected_total_cents": 2 * chicken.price_cents,
-            },
-        )
-        token = response.json()["public_token"]
-        return db.scalar(select(Order).where(Order.public_token == token))
-
-    return place
+from app.models import utc_now
 
 
 def get_orders(client, store="umhlanga"):

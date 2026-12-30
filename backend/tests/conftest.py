@@ -1,6 +1,7 @@
 """Shared test setup. pytest loads this file by itself."""
 
 import os
+from uuid import uuid4
 
 # Must run before the app is imported. An empty value here stops .env from
 # supplying the real one, so tests can never touch the Neon database.
@@ -8,10 +9,12 @@ os.environ["DATABASE_URL"] = ""
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import select
 from sqlalchemy.orm import sessionmaker
 
 from app.database import Base, build_engine, get_db
 from app.main import app
+from app.models import MenuItem, Order
 from app.seed import seed_if_empty
 
 
@@ -45,3 +48,25 @@ def client(db_sessions):
     app.dependency_overrides[get_db] = get_test_db
     yield TestClient(app)
     app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def place_order(client, db):
+    """A function that places a small order and returns it from the database."""
+    chicken = db.scalar(select(MenuItem).where(MenuItem.name == "Half Chicken"))
+
+    def place(store="umhlanga", name="Thandi"):
+        response = client.post(
+            f"/api/stores/{store}/orders",
+            json={
+                "idempotency_key": str(uuid4()),
+                "customer_name": name,
+                "mobile": "0821234567",
+                "items": [{"menu_item_id": chicken.id, "quantity": 2}],
+                "expected_total_cents": 2 * chicken.price_cents,
+            },
+        )
+        token = response.json()["public_token"]
+        return db.scalar(select(Order).where(Order.public_token == token))
+
+    return place
