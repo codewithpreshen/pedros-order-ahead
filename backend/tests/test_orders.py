@@ -27,7 +27,11 @@ def order_data(menu):
         "customer_name": "Thandi",
         "mobile": "082 123 4567",
         "items": [
-            {"menu_item_id": menu["Half Chicken"], "quantity": 2},
+            {
+                "menu_item_id": menu["Half Chicken"],
+                "quantity": 2,
+                "options": {"flavour": "Mild Basting"},
+            },
             {"menu_item_id": menu["Regular Chips"], "quantity": 1},
         ],
         "expected_total_cents": 18470,
@@ -333,10 +337,19 @@ def test_bad_item_ids_are_refused(client, order_data, item_id):
     assert place(client, order_data).status_code == 422
 
 
-def test_same_item_listed_twice_is_refused(client, order_data):
-    order_data["items"][1] = order_data["items"][0]
+def test_quantity_limit_counts_every_line_of_an_item(client, db, order_data):
+    # 19 mild and 2 hot are two lines, but still 21 half chickens.
+    mild = {**order_data["items"][0], "quantity": 19}
+    hot = {**order_data["items"][0], "options": {"flavour": "Hot Basting"}}
+    order_data["items"] = [mild, hot]
 
-    assert place(client, order_data).status_code == 422
+    response = place(client, order_data)
+
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["message"] == (
+        "You can order up to 20 of each item."
+    )
+    assert count_orders(db) == 0
 
 
 def test_too_many_lines_are_refused(client, order_data):

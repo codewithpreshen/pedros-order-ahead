@@ -35,7 +35,19 @@ def test_kitchen_sees_what_to_cook_and_nothing_about_the_customer(
             "order_number": 1,
             "status": "received",
             "waiting_minutes": 0,
-            "items": [{"item_name": "Half Chicken", "quantity": 2}],
+            "items": [
+                {
+                    "item_name": "Half Chicken",
+                    "quantity": 2,
+                    "options": {
+                        "piece": None,
+                        "flavour": "Hot Basting",
+                        "extra_basting": False,
+                        "well_done": False,
+                        "note": "",
+                    },
+                }
+            ],
         }
     ]
 

@@ -3,17 +3,25 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 
 import { isShownAtField, postJson } from "../api.js";
+import Choices from "../components/Choices.jsx";
 import ItemPicture from "../components/ItemPicture.jsx";
 import LoadingPage from "../components/LoadingPage.jsx";
 import Notice from "../components/Notice.jsx";
 import QuantityPicker from "../components/QuantityPicker.jsx";
+import Suggestions from "../components/Suggestions.jsx";
 import TextField from "../components/TextField.jsx";
 import TileStrip from "../components/TileStrip.jsx";
 import TopBar from "../components/TopBar.jsx";
 import { formatRand } from "../money.js";
+import { getChoices } from "../options.js";
 import { save } from "../storage.js";
 import { useApi } from "../useApi.js";
-import { getCartLines, getTotalCents, useCart } from "../useCart.js";
+import {
+  getCartLines,
+  getTotalCents,
+  MAX_QUANTITY,
+  useCart,
+} from "../useCart.js";
 
 export default function Checkout({ slug }) {
   const storePath = `/api/stores/${encodeURIComponent(slug)}`;
@@ -40,8 +48,8 @@ export default function Checkout({ slug }) {
   const totalCents = getTotalCents(lines);
   const hasSoldOutItem = lines.some((line) => line.item.sold_out);
 
-  function changeQuantity(itemId, quantity) {
-    cart.setQuantity(itemId, quantity);
+  function changeQuantity(key, quantity) {
+    cart.setQuantity(key, quantity);
     // The cart is different now, so "sold out" may no longer be true.
     if (error?.status === 409) setError(null);
   }
@@ -60,6 +68,7 @@ export default function Checkout({ slug }) {
         items: lines.map((line) => ({
           menu_item_id: line.item.id,
           quantity: line.quantity,
+          options: line.options,
         })),
         expected_total_cents: totalCents,
       });
@@ -117,14 +126,16 @@ export default function Checkout({ slug }) {
             <ul className="plain-list">
               {lines.map((line) => (
                 <CartLine
-                  key={line.item.id}
+                  key={line.key}
                   line={line}
-                  onChange={(quantity) =>
-                    changeQuantity(line.item.id, quantity)
+                  max={
+                    MAX_QUANTITY - cart.quantityOf(line.itemId) + line.quantity
                   }
+                  onChange={(quantity) => changeQuantity(line.key, quantity)}
                 />
               ))}
             </ul>
+            <Suggestions menu={menu} cart={cart} lines={lines} />
             <p className="total">
               <span>Total</span>
               <strong>{formatRand(totalCents)}</strong>
@@ -173,31 +184,37 @@ export default function Checkout({ slug }) {
   );
 }
 
-function CartLine({ line, onChange }) {
+function CartLine({ line, max, onChange }) {
   const { item, quantity } = line;
   return (
     <li className={item.sold_out ? "cart-line sold-out" : "cart-line"}>
       <ItemPicture url={item.image_url} category={item.category} />
       <div className="cart-line-text">
         <h3>{item.name}</h3>
-        <span className="price">{formatRand(item.price_cents * quantity)}</span>
+        <Choices options={line.options} />
         {item.sold_out && <span className="sold-out-label">Sold out</span>}
+        <div className="cart-line-buy">
+          <span className="price">
+            {formatRand(item.price_cents * quantity)}
+          </span>
+          {item.sold_out ? (
+            <button
+              className="button small"
+              aria-label={`Remove ${item.name}`}
+              onClick={() => onChange(0)}
+            >
+              Remove
+            </button>
+          ) : (
+            <QuantityPicker
+              name={item.name}
+              quantity={quantity}
+              max={max}
+              onChange={onChange}
+            />
+          )}
+        </div>
       </div>
-      {item.sold_out ? (
-        <button
-          className="button small"
-          aria-label={`Remove ${item.name}`}
-          onClick={() => onChange(0)}
-        >
-          Remove
-        </button>
-      ) : (
-        <QuantityPicker
-          name={item.name}
-          quantity={quantity}
-          onChange={onChange}
-        />
-      )}
     </li>
   );
 }
@@ -210,7 +227,8 @@ function getErrorText(error) {
       "“Place order” again to check. You won't get two orders."
     );
   }
-  return error.message;
+  // A problem with something that has no box of its own, such as the cart.
+  return Object.values(error.fields)[0] ?? error.message;
 }
 
 function isSameOrder(order, lines) {
@@ -220,8 +238,16 @@ function isSameOrder(order, lines) {
       order.items.some(
         (ordered) =>
           ordered.item_name === line.item.name &&
-          ordered.quantity === line.quantity,
+          ordered.quantity === line.quantity &&
+          isMadeTheSame(ordered.options, line.options),
       ),
     )
+  );
+}
+
+function isMadeTheSame(a, b) {
+  return (
+    getChoices(a).join() === getChoices(b).join() &&
+    (a?.note ?? "") === (b?.note ?? "")
   );
 }

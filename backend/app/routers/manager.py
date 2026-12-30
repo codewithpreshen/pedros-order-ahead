@@ -21,7 +21,9 @@ from app.schemas import (
 from app.services.menu import (
     NameTaken,
     get_image_urls,
+    get_piece_choice_ids,
     get_sold_out_ids,
+    needs_flavour,
     save_menu_item,
     set_sold_out,
 )
@@ -47,6 +49,7 @@ def get_manager_menu(store: CurrentStore, db: Db):
     """The whole menu, including hidden items."""
     sold_out_ids = get_sold_out_ids(db, store)
     image_urls = get_image_urls(db)
+    piece_choice_ids = get_piece_choice_ids(db)
     items = db.scalars(select(MenuItem).order_by(MenuItem.id))
     return ManagerMenuOut(
         store=StoreOut.model_validate(store),
@@ -61,6 +64,8 @@ def get_manager_menu(store: CurrentStore, db: Db):
                 image_url=image_urls.get(item.id),
                 is_active=item.is_active,
                 sold_out=item.id in sold_out_ids,
+                needs_flavour=needs_flavour(item),
+                needs_piece=item.id in piece_choice_ids,
             )
             for item in items
         ],
