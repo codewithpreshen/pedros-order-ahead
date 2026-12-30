@@ -1,0 +1,335 @@
+/* Phone first: the plain rules are for a phone, @media adds bigger screens. */
+
+/* ---- Choosing a store ---- */
+
+.store-list {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.store-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 6rem;
+  border: 2px solid transparent;
+  color: var(--black);
+  font-size: var(--text-title);
+  font-weight: 800;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.store-card:hover {
+  border-color: var(--red);
+}
+
+.store-pin {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background: var(--yellow);
+}
+
+.store-arrow {
+  margin-left: auto;
+  color: var(--red);
+}
+
+.last-order {
+  text-decoration: none;
+}
+
+.last-order svg:last-child {
+  margin-left: auto;
+}
+
+.how-it-works {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.how-it-works li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.how-icon {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--round-small);
+  background: var(--red);
+  color: var(--white);
+}
+
+@media (min-width: 45rem) {
+  .store-list {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .how-it-works {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ---- Menu ---- */
+
+.category-nav {
+  position: sticky;
+  z-index: 1;
+  top: var(--bar-height);
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--space-2);
+  overflow-x: auto;
+  scrollbar-width: none; /* The cut-off button shows that it scrolls. */
+  padding: var(--space-2) max(var(--space-4), (100% - var(--page-width)) / 2 + var(--space-4));
+  background: var(--cream);
+}
+
+.category-nav button {
+  flex-shrink: 0;
+  min-height: var(--tap-size);
+  padding: 0 var(--space-4);
+  border: 2px solid var(--black);
+  border-radius: var(--round-full);
+  background: var(--white);
+  color: var(--black);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+.category-nav button:hover {
+  background: var(--yellow);
+}
+
+.menu-section {
+  /* Keeps the heading clear of the two bars stuck to the top. */
+  scroll-margin-top: calc(var(--bar-height) + 5rem);
+}
+
+.menu-grid {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.menu-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3);
+}
+
+.menu-card .item-picture {
+  grid-row: span 2;
+  align-self: stretch;
+  width: 5rem;
+  height: 100%;
+  min-height: 5rem;
+}
+
+.menu-card-text {
+  min-width: 0;
+}
+
+.menu-card-buy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: var(--tap-size);
+}
+
+.menu-card .price {
+  font-size: 1.125rem;
+}
+
+.sold-out .item-picture {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+
+.sold-out h3,
+.sold-out .price {
+  color: var(--grey);
+}
+
+/* From tablet size, the picture goes on top. */
+@media (min-width: 45rem) {
+  .menu-grid {
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: var(--space-4);
+  }
+
+  .menu-card {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr auto;
+    align-items: start;
+    gap: var(--space-3);
+  }
+
+  .menu-card .item-picture {
+    grid-row: auto;
+    width: 100%;
+    height: 10rem;
+  }
+}
+
+.cart-bar {
+  position: sticky;
+  z-index: 2;
+  bottom: 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--black);
+}
+
+.cart-bar .button {
+  display: flex;
+  max-width: 34rem;
+  margin: 0 auto;
+}
+
+.cart-bar :focus-visible {
+  outline-color: var(--white);
+}
+
+/* ---- Checkout ---- */
+
+@media (min-width: 60rem) {
+  .checkout {
+    grid-template-columns: 3fr 2fr;
+    align-items: start;
+  }
+}
+
+.cart-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) 0;
+}
+
+.cart-line + .cart-line {
+  border-top: 1px solid var(--line);
+}
+
+.cart-line-text {
+  display: grid;
+  flex: 1;
+  justify-items: start;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+/* ---- Following an order ---- */
+
+.status-card {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-4);
+  border-radius: var(--round);
+  background: var(--red);
+  color: var(--white);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.status-card.preparing {
+  background: var(--yellow);
+  color: var(--black);
+}
+
+.status-card.ready {
+  background: var(--green);
+}
+
+.status-card.collected {
+  background: var(--black);
+}
+
+.status-card h1 {
+  font-size: var(--text-title);
+}
+
+.order-number {
+  font-size: 6.5rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  color: var(--grey);
+  font-size: var(--text-small);
+  line-height: 1.3;
+  text-align: center;
+}
+
+.steps li {
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: var(--space-2);
+}
+
+/* The line that joins each step to the one before it. */
+.steps li + li::before {
+  content: "";
+  position: absolute;
+  top: 1.125rem;
+  right: 50%;
+  width: 100%;
+  height: 4px;
+  background: var(--line);
+}
+
+.steps li.done + li.done::before {
+  background: var(--red);
+}
+
+.step-dot {
+  position: relative; /* Sits on top of the line. */
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--line);
+  font-weight: 600;
+}
+
+.steps .done {
+  color: var(--black);
+}
+
+.steps .done .step-dot {
+  background: var(--red);
+  color: var(--white);
+}
+
+.steps [aria-current] {
+  font-weight: 600;
+}
+
+.receipt {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-4) 0;
+}
+
+.receipt li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+}

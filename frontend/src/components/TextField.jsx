@@ -1,7 +1,8 @@
-// A labelled text box, with the server's complaint underneath if there is one.
+// A labelled text box, with a hint and any problem from the server underneath.
 // "...inputProps" passes everything else, such as maxLength, to the input.
 export default function TextField({
   label,
+  hint,
   value,
   onChange,
   problem,
@@ -17,7 +18,12 @@ export default function TextField({
         aria-invalid={Boolean(problem)}
         {...inputProps}
       />
-      {problem && <span className="problem">{problem}</span>}
+      {hint && <span className="hint">{hint}</span>}
+      {problem && (
+        <span className="problem" role="alert">
+          {problem}
+        </span>
+      )}
     </label>
   );
 }

@@ -1,16 +1,25 @@
+import { Clock, WifiOff } from "lucide-react";
 import { useState } from "react";
 
 import { postJson } from "../api.js";
-import LoadingOrError from "../components/LoadingOrError.jsx";
+import LoadingPage from "../components/LoadingPage.jsx";
+import TopBar from "../components/TopBar.jsx";
 import { useApi } from "../useApi.js";
 
 const REFRESH_MS = 5000;
 const LOCK_MS = 1000;
+const LATE_MINUTES = 15;
 
 const BUTTON_TEXT = {
   received: "Start cooking",
-  preparing: "Ready",
-  ready: "Collected",
+  preparing: "Mark as ready",
+  ready: "Mark as collected",
+};
+
+const STATUS_TEXT = {
+  received: "Not started",
+  preparing: "In progress",
+  ready: "Ready",
 };
 
 export default function Kitchen({ slug }) {
@@ -23,13 +32,11 @@ export default function Kitchen({ slug }) {
 
   if (!kitchen) {
     return (
-      <main className="page">
-        <LoadingOrError
-          error={error}
-          retry={refresh}
-          notFoundText="We can't find that store"
-        />
-      </main>
+      <LoadingPage
+        error={error}
+        retry={refresh}
+        notFoundText="We can't find that store"
+      />
     );
   }
 
@@ -57,12 +64,11 @@ export default function Kitchen({ slug }) {
 
   return (
     <>
-      <header className="top-bar">
-        <h1>Kitchen · {kitchen.store.name}</h1>
-      </header>
+      <TopBar title={`Kitchen · ${kitchen.store.name}`} isWide />
 
       {error && (
         <p className="alarm" role="alert">
+          <WifiOff aria-hidden="true" size={32} />
           NO CONNECTION. New orders may be missing.
         </p>
       )}
@@ -96,18 +102,20 @@ function OrderColumn({ title, emptyText, orders, isLocked, onMoveAlong }) {
   return (
     <section>
       <h2>
-        {title} ({orders.length})
+        {title} <span className="order-count">{orders.length}</span>
       </h2>
-      {orders.length === 0 && <p className="hint">{emptyText}</p>}
-      <ul className="plain-list">
+      {orders.length === 0 && <p className="kitchen-empty">{emptyText}</p>}
+      <ul className="plain-list tickets">
         {orders.map((order) => (
-          <li key={order.id} className={`kitchen-card ${order.status}`}>
-            <div className="kitchen-card-top">
-              <strong className="kitchen-number">{order.order_number}</strong>
-              <span>{order.customer_name}</span>
-              <span>{order.waiting_minutes} min</span>
+          <li key={order.id} className={`ticket ${order.status}`}>
+            <div className="ticket-top">
+              <strong className="ticket-number">
+                <small>Order</small> {order.order_number}
+              </strong>
+              <span className="ticket-status">{STATUS_TEXT[order.status]}</span>
+              <WaitingTime order={order} />
             </div>
-            <ul className="plain-list kitchen-items">
+            <ul className="plain-list ticket-items">
               {order.items.map((item) => (
                 <li key={item.item_name}>
                   <strong>{item.quantity}×</strong> {item.item_name}
@@ -115,7 +123,7 @@ function OrderColumn({ title, emptyText, orders, isLocked, onMoveAlong }) {
               ))}
             </ul>
             <button
-              className="button wide"
+              className="button"
               aria-label={`${BUTTON_TEXT[order.status]}, order ${order.order_number}`}
               disabled={isLocked}
               onClick={() => onMoveAlong(order)}
@@ -127,4 +135,22 @@ function OrderColumn({ title, emptyText, orders, isLocked, onMoveAlong }) {
       </ul>
     </section>
   );
+}
+
+function WaitingTime({ order }) {
+  // A ready order is waiting for the customer, not for Sipho.
+  const isLate =
+    order.status !== "ready" && order.waiting_minutes >= LATE_MINUTES;
+  return (
+    <span className={isLate ? "ticket-time late" : "ticket-time"}>
+      {!isLate && <Clock aria-hidden="true" size={20} strokeWidth={2.5} />}
+      {formatWaiting(order.waiting_minutes)}
+    </span>
+  );
+}
+
+function formatWaiting(minutes) {
+  if (minutes < 1) return "Just in";
+  if (minutes < 60) return `${minutes} min`;
+  return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
 }

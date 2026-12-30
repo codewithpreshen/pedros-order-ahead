@@ -1,8 +1,13 @@
+import { ArrowLeft, Check } from "lucide-react";
 import { useEffect } from "react";
 import { Link, useLocation, useParams } from "react-router";
 
-import LoadingOrError from "../components/LoadingOrError.jsx";
+import LoadingPage from "../components/LoadingPage.jsx";
+import Notice from "../components/Notice.jsx";
+import TileStrip from "../components/TileStrip.jsx";
+import TopBar from "../components/TopBar.jsx";
 import { formatRand } from "../money.js";
+import { forget, load } from "../storage.js";
 import { useApi } from "../useApi.js";
 
 const REFRESH_MS = 8000;
@@ -19,6 +24,14 @@ const HEADLINES = {
   preparing: "Your order is being made",
   ready: "Walk to the counter now",
   collected: "Enjoy your meal!",
+};
+
+// Finishes the sentence "Thandi, your order at Umhlanga ..."
+const PROGRESS = {
+  received: "has been sent to the kitchen",
+  preparing: "is on the grill",
+  ready: "is ready to collect",
+  collected: "has been collected",
 };
 
 export default function OrderStatus() {
@@ -39,73 +52,98 @@ export default function OrderStatus() {
     };
   }, [headline]);
 
+  // Once it's collected, stop offering "Follow your last order". Thandi may
+  // have placed a newer order since, and that one must be kept.
+  const isDone = order?.status === "collected";
+  useEffect(() => {
+    if (isDone && load("last-order")?.token === token) forget("last-order");
+  }, [isDone, token]);
+
   if (!order) {
     return (
-      <main className="page">
-        <LoadingOrError
-          error={error}
-          retry={refresh}
-          notFoundText="We can't find that order"
-        />
-      </main>
+      <LoadingPage
+        error={error}
+        retry={refresh}
+        notFoundText="We can't find that order"
+      />
     );
   }
 
   const currentStep = STEPS.findIndex((step) => step.status === order.status);
 
   return (
-    <main className="page">
-      {location.state?.cartWasChanged && (
-        <p className="notice">
-          Your earlier order had already gone through, so this is what we're
-          making. Your changed cart is still saved if you want to order more.
-        </p>
-      )}
+    <>
+      <TopBar>
+        <Link className="bar-link" to={`/${order.store.slug}`}>
+          <ArrowLeft aria-hidden="true" size={18} />
+          Back to menu
+        </Link>
+      </TopBar>
 
-      <div className={`status-card ${order.status}`}>
-        <p>
-          {order.customer_name}, your order at {order.store.name}
-        </p>
-        <p className="order-number">{order.order_number}</p>
-        <h1 aria-live="polite">{headline}</h1>
-      </div>
+      <main className="page narrow">
+        {location.state?.cartWasChanged && (
+          <Notice>
+            Your earlier order had already gone through, so this is what we're
+            making. Your changed cart is still saved if you want to order more.
+          </Notice>
+        )}
 
-      {error && (
-        <p className="problem" role="status">
-          No connection. This may be out of date, but we'll keep trying.
-        </p>
-      )}
+        <div className={`status-card ${order.status}`}>
+          <p>
+            {order.customer_name}, your order at {order.store.name}{" "}
+            {PROGRESS[order.status]}
+          </p>
+          <p className="order-number">{order.order_number}</p>
+          <h1 aria-live="polite">{headline}</h1>
+        </div>
 
-      <ol className="steps">
-        {STEPS.map((step, index) => (
-          <li
-            key={step.status}
-            className={index <= currentStep ? "done" : ""}
-            aria-current={index === currentStep ? "step" : undefined}
-          >
-            {step.label}
-          </li>
-        ))}
-      </ol>
+        {error && (
+          <Notice isProblem>
+            No connection. This may be out of date, but we'll keep trying.
+          </Notice>
+        )}
 
-      <h2>What you ordered</h2>
-      <ul className="plain-list">
-        {order.items.map((item) => (
-          <li key={item.item_name} className="item-row">
-            <span>
-              {item.quantity} × {item.item_name}
-            </span>
-            <span>{formatRand(item.unit_price_cents * item.quantity)}</span>
-          </li>
-        ))}
-      </ul>
-      <p className="total">
-        <span>Total to pay at the counter</span>
-        <strong>{formatRand(order.total_cents)}</strong>
-      </p>
+        <ol className="plain-list steps">
+          {STEPS.map((step, index) => (
+            <li
+              key={step.status}
+              className={index <= currentStep ? "done" : ""}
+              aria-current={index === currentStep ? "step" : undefined}
+            >
+              <span className="step-dot">
+                {index <= currentStep ? (
+                  <Check aria-hidden="true" size={18} strokeWidth={3} />
+                ) : (
+                  index + 1
+                )}
+              </span>
+              {step.label}
+            </li>
+          ))}
+        </ol>
 
-      <Link to={`/${order.store.slug}`}>Back to the menu</Link>
-    </main>
+        <section className="card">
+          <h2>What you ordered</h2>
+          <ul className="plain-list receipt">
+            {order.items.map((item) => (
+              <li key={item.item_name}>
+                <span>
+                  <strong>{item.quantity} ×</strong> {item.item_name}
+                </span>
+                <span>
+                  {formatRand(item.unit_price_cents * item.quantity)}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="total">
+            <span>Pay at the counter</span>
+            <strong>{formatRand(order.total_cents)}</strong>
+          </p>
+        </section>
+      </main>
+      <TileStrip />
+    </>
   );
 }
 

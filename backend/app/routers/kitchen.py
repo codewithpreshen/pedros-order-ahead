@@ -46,7 +46,6 @@ def to_kitchen_order(order: Order) -> KitchenOrderOut:
     return KitchenOrderOut(
         id=order.id,
         order_number=order.order_number,
-        customer_name=order.customer_name,
         status=order.status,
         waiting_minutes=max(0, int(waiting.total_seconds() // 60)),
         items=[KitchenItemOut.model_validate(item) for item in order.items],

@@ -1,0 +1,11 @@
+/* The design system. Later files build on earlier ones, so order matters. */
+@import "@fontsource/poppins/latin-400.css";
+@import "@fontsource/poppins/latin-600.css";
+@import "@fontsource/poppins/latin-800.css";
+
+@import "./tokens.css";
+@import "./base.css";
+@import "./components.css";
+@import "./customer.css";
+@import "./kitchen.css";
+@import "./manager.css";

@@ -1,9 +1,10 @@
+import { ArrowRight, MapPin } from "lucide-react";
 import { Link } from "react-router";
 
 import { useApi } from "../useApi.js";
 import LoadingOrError from "./LoadingOrError.jsx";
 
-// A big button for each store. getPath(slug) says which page it opens.
+// A big card for each store. getPath(slug) says which page it opens.
 export default function StoreList({ getPath }) {
   const { data: stores, error, refresh } = useApi("/api/stores");
 
@@ -12,8 +13,16 @@ export default function StoreList({ getPath }) {
   return (
     <nav className="store-list" aria-label="Stores">
       {stores.map((store) => (
-        <Link key={store.slug} className="button" to={getPath(store.slug)}>
+        <Link
+          key={store.slug}
+          className="card store-card"
+          to={getPath(store.slug)}
+        >
+          <span className="store-pin">
+            <MapPin aria-hidden="true" />
+          </span>
           {store.name}
+          <ArrowRight aria-hidden="true" className="store-arrow" />
         </Link>
       ))}
     </nav>

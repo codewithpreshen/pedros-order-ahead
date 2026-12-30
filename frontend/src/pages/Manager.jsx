@@ -1,7 +1,10 @@
+import { ChartColumn, ChefHat, MapPin, UtensilsCrossed } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 
-import LoadingOrError from "../components/LoadingOrError.jsx";
+import LoadingPage from "../components/LoadingPage.jsx";
+import Notice from "../components/Notice.jsx";
+import TopBar from "../components/TopBar.jsx";
 import { useApi } from "../useApi.js";
 import MenuEditor from "./manager/MenuEditor.jsx";
 import SalesSummary from "./manager/SalesSummary.jsx";
@@ -13,46 +16,60 @@ export default function Manager({ slug }) {
 
   if (!menu) {
     return (
-      <main className="page">
-        <LoadingOrError
-          error={error}
-          retry={refresh}
-          notFoundText="We can't find that store"
-        />
-      </main>
+      <LoadingPage
+        error={error}
+        retry={refresh}
+        notFoundText="We can't find that store"
+      />
     );
   }
 
   return (
     <>
-      <header className="top-bar">
-        <h1>Manager · {menu.store.name}</h1>
-        <Link to="/manager">Change store</Link>
-      </header>
-      <main className="page">
-        <div className="tabs">
+      <TopBar title={`Manager · ${menu.store.name}`} isWide>
+        <Link className="bar-link" to="/manager">
+          <MapPin aria-hidden="true" size={18} />
+          Change store
+        </Link>
+      </TopBar>
+
+      <div className="manager">
+        {/* Down the side on a big screen, and across the top on a phone. */}
+        <nav className="manager-nav" aria-label="Manager">
           <button aria-pressed={tab === "menu"} onClick={() => setTab("menu")}>
+            <UtensilsCrossed aria-hidden="true" />
             Menu
           </button>
           <button
             aria-pressed={tab === "summary"}
             onClick={() => setTab("summary")}
           >
-            Sales summary
+            <ChartColumn aria-hidden="true" />
+            Sales
           </button>
-        </div>
+          <Link to={`/${slug}/kitchen`}>
+            <ChefHat aria-hidden="true" />
+            Kitchen
+          </Link>
+        </nav>
 
-        {error && (
-          <p className="problem" role="alert">
-            No connection. This list may be out of date.
-          </p>
-        )}
-        {tab === "menu" ? (
-          <MenuEditor menu={menu} managerPath={managerPath} onSaved={refresh} />
-        ) : (
-          <SalesSummary managerPath={managerPath} />
-        )}
-      </main>
+        <main className="page">
+          {error && (
+            <Notice isProblem>
+              No connection. This list may be out of date.
+            </Notice>
+          )}
+          {tab === "menu" ? (
+            <MenuEditor
+              menu={menu}
+              managerPath={managerPath}
+              onSaved={refresh}
+            />
+          ) : (
+            <SalesSummary managerPath={managerPath} />
+          )}
+        </main>
+      </div>
     </>
   );
 }
