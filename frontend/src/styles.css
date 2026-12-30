@@ -1,0 +1,138 @@
+/* Phone first. Uses the phone's own font, so there is nothing to download. */
+
+:root {
+  --red: #c8102e;
+  --ink: #221a17;
+  --muted: #665b56;
+  --line: #e6dcd5;
+  --background: #fffaf5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--ink);
+  font-family: system-ui, sans-serif;
+  line-height: 1.4;
+}
+
+h1 {
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.page {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+/* At least 48px tall, so it is easy to tap. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0.5rem 1.25rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--red);
+  color: white;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.store-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.store-list .button {
+  min-height: 4.5rem;
+  font-size: 1.25rem;
+}
+
+.top-bar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 1rem;
+  background: var(--red);
+  color: white;
+}
+
+.top-bar h1 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.top-bar a {
+  display: flex;
+  align-items: center;
+  min-height: 3.5rem;
+  color: white;
+}
+
+.top-bar a:focus-visible {
+  outline-color: white;
+  outline-offset: -4px;
+}
+
+.menu-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.875rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.menu-item h3,
+.menu-item p {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.menu-item p {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.menu-item-price {
+  display: grid;
+  flex-shrink: 0;
+  align-content: start;
+  justify-items: end;
+}
+
+/* Sold out is also written in words, not shown by colour alone. */
+.sold-out h3,
+.sold-out strong {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.sold-out-label {
+  color: var(--red);
+  font-size: 0.875rem;
+  font-weight: 700;
+}

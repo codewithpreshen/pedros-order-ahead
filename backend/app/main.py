@@ -3,9 +3,11 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.middleware.gzip import GZipMiddleware
 
 from app import models  # noqa: F401  (loads the tables so create_all sees them)
 from app.database import Base, SessionLocal, engine
+from app.frontend import serve_frontend
 from app.routers import customer
 from app.seed import seed_if_empty
 
@@ -20,6 +22,7 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(title="Pedros Order-Ahead", lifespan=lifespan)
+app.add_middleware(GZipMiddleware)  # Smaller downloads on patchy mobile data.
 app.include_router(customer.router)
 
 
@@ -31,3 +34,6 @@ def health():
     query would keep the free Neon database awake and use up its hours.
     """
     return {"status": "ok"}
+
+
+serve_frontend(app)  # Must stay last. See the note inside.
