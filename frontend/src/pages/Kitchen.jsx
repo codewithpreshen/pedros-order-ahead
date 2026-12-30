@@ -1,9 +1,10 @@
-import { Clock, WifiOff } from "lucide-react";
+import { ChevronDown, Clock, WifiOff } from "lucide-react";
 import { useState } from "react";
 
 import { postJson } from "../api.js";
 import LoadingPage from "../components/LoadingPage.jsx";
 import TopBar from "../components/TopBar.jsx";
+import { getChoices } from "../options.js";
 import { useApi } from "../useApi.js";
 
 const REFRESH_MS = 5000;
@@ -14,12 +15,6 @@ const BUTTON_TEXT = {
   received: "Start cooking",
   preparing: "Mark as ready",
   ready: "Mark as collected",
-};
-
-const STATUS_TEXT = {
-  received: "Not started",
-  preparing: "In progress",
-  ready: "Ready",
 };
 
 export default function Kitchen({ slug }) {
@@ -59,12 +54,37 @@ export default function Kitchen({ slug }) {
     setIsLocked(false);
   }
 
-  const toCook = kitchen.orders.filter((order) => order.status !== "ready");
-  const toCollect = kitchen.orders.filter((order) => order.status === "ready");
+  // The server sends the longest waiting first, so every list has that order.
+  const withStatus = (status) =>
+    kitchen.orders.filter((order) => order.status === status);
+  const upNext = withStatus("received");
+  const cooking = withStatus("preparing");
+  const toCollect = withStatus("ready");
+
+  function moveButton(order) {
+    return (
+      <button
+        className="button"
+        aria-label={`${BUTTON_TEXT[order.status]}, order ${order.order_number}`}
+        disabled={isLocked}
+        onClick={() => moveAlong(order)}
+      >
+        {BUTTON_TEXT[order.status]}
+      </button>
+    );
+  }
 
   return (
     <>
-      <TopBar title={`Kitchen · ${kitchen.store.name}`} isWide />
+      <TopBar title={`Kitchen · ${kitchen.store.name}`} isWide>
+        {/* Always in view, even when a long order pushes the list down. */}
+        <button
+          className="next-count"
+          onClick={() => document.getElementById("up-next").scrollIntoView()}
+        >
+          Up next: {upNext.length}
+        </button>
+      </TopBar>
 
       {error && (
         <p className="alarm" role="alert">
@@ -79,68 +99,121 @@ export default function Kitchen({ slug }) {
       )}
 
       <main className="kitchen">
-        <OrderColumn
-          title="To cook"
-          emptyText="Nothing to cook"
-          orders={toCook}
-          isLocked={isLocked}
-          onMoveAlong={moveAlong}
-        />
-        <OrderColumn
-          title="To collect"
-          emptyText="Nothing to collect"
-          orders={toCollect}
-          isLocked={isLocked}
-          onMoveAlong={moveAlong}
-        />
+        <div className="kitchen-cook">
+          <Section title="Cooking now" orders={cooking}>
+            <ul className="plain-list tickets">
+              {cooking.map((order) => (
+                <li key={order.id} className="ticket">
+                  <div className="ticket-top">
+                    <OrderNumber order={order} />
+                    <WaitingTime order={order} />
+                  </div>
+                  <TicketItems items={order.items} />
+                  {moveButton(order)}
+                </li>
+              ))}
+            </ul>
+          </Section>
+          <Section id="up-next" title="Up next" orders={upNext}>
+            <ul className="plain-list queue">
+              {upNext.map((order) => (
+                <li key={order.id} className="queue-row">
+                  {/* Tap the row to see how to make it, without starting it. */}
+                  <details>
+                    <summary>
+                      <OrderNumber order={order} />
+                      <span className="queue-items">
+                        {summarise(order.items)}
+                      </span>
+                      <WaitingTime order={order} />
+                      <ChevronDown aria-hidden="true" />
+                    </summary>
+                    <TicketItems items={order.items} />
+                  </details>
+                  {moveButton(order)}
+                </li>
+              ))}
+            </ul>
+          </Section>
+        </div>
+        <Section title="To collect" orders={toCollect}>
+          <ul className="plain-list queue">
+            {toCollect.map((order) => (
+              <li key={order.id} className="queue-row ready">
+                <OrderNumber order={order} />
+                {moveButton(order)}
+              </li>
+            ))}
+          </ul>
+        </Section>
       </main>
     </>
   );
 }
 
-function OrderColumn({ title, emptyText, orders, isLocked, onMoveAlong }) {
+function Section({ id, title, orders, children }) {
   return (
-    <section>
+    <section id={id}>
       <h2>
         {title} <span className="order-count">{orders.length}</span>
       </h2>
-      {orders.length === 0 && <p className="kitchen-empty">{emptyText}</p>}
-      <ul className="plain-list tickets">
-        {orders.map((order) => (
-          <li key={order.id} className={`ticket ${order.status}`}>
-            <div className="ticket-top">
-              <strong className="ticket-number">
-                <small>Order</small> {order.order_number}
-              </strong>
-              <span className="ticket-status">{STATUS_TEXT[order.status]}</span>
-              <WaitingTime order={order} />
-            </div>
-            <ul className="plain-list ticket-items">
-              {order.items.map((item) => (
-                <li key={item.item_name}>
-                  <strong>{item.quantity}×</strong> {item.item_name}
-                </li>
-              ))}
-            </ul>
-            <button
-              className="button"
-              aria-label={`${BUTTON_TEXT[order.status]}, order ${order.order_number}`}
-              disabled={isLocked}
-              onClick={() => onMoveAlong(order)}
-            >
-              {BUTTON_TEXT[order.status]}
-            </button>
-          </li>
-        ))}
-      </ul>
+      {orders.length > 0 ? children : <p className="kitchen-empty">Nothing here</p>}
     </section>
   );
 }
 
+function OrderNumber({ order }) {
+  return (
+    <strong className="ticket-number">
+      <small>Order</small> {order.order_number}
+    </strong>
+  );
+}
+
+function TicketItems({ items }) {
+  return (
+    <ul className="plain-list ticket-items">
+      {items.map((item, index) => (
+        <li key={index}>
+          <strong>{item.quantity}×</strong> {item.item_name}
+          {item.options && (
+            <span className="ticket-choices">
+              {getChoices(item.options).map((choice) => (
+                <span key={choice} className={getChoiceStyle(choice)}>
+                  {choice}
+                </span>
+              ))}
+            </span>
+          )}
+          {item.options?.note && (
+            <span className="ticket-note">{item.options.note}</span>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+// Hot is red. What the grill must do differently is black.
+function getChoiceStyle(choice) {
+  if (/\bhot\b/i.test(choice)) return "choice hot";
+  if (choice === "Extra basting" || choice === "Well done") {
+    return "choice special";
+  }
+  return "choice";
+}
+
+// For example "2× Half Chicken, Large Chips".
+function summarise(items) {
+  return items
+    .map((item) =>
+      item.quantity > 1 ? `${item.quantity}× ${item.item_name}` : item.item_name,
+    )
+    .join(", ");
+}
+
 function WaitingTime({ order }) {
-  // A ready order is waiting for the customer, not for Sipho.
-  const isLate =
-    order.status !== "ready" && order.waiting_minutes >= LATE_MINUTES;
+  const isLate = order.waiting_minutes >= LATE_MINUTES;
   return (
     <span className={isLate ? "ticket-time late" : "ticket-time"}>
       {!isLate && <Clock aria-hidden="true" size={20} strokeWidth={2.5} />}

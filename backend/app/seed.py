@@ -3,11 +3,11 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import MenuItem, SoldOutItem, Store
+from app.models import MenuItem, PieceChoiceItem, SoldOutItem, Store
 
 # Name, description, category, price in cents.
 SAMPLE_MENU = [
-    ("Quarter Chicken", "Flame-grilled leg and thigh", "Chicken", 4490),
+    ("Quarter Chicken", "Flame-grilled, leg or breast", "Chicken", 4490),
     ("Half Chicken", "Flame-grilled, serves one hungry person", "Chicken", 7990),
     ("Full Chicken", "Flame-grilled, serves three to four", "Chicken", 14990),
     ("6 Wings", "Flame-grilled wings", "Chicken", 5990),
@@ -18,7 +18,15 @@ SAMPLE_MENU = [
     ("Large Chips", "", "Sides", 3490),
     ("Coleslaw", "", "Sides", 1990),
     ("Garlic Roll", "", "Sides", 1490),
-    ("Cooldrink 440ml", "Ice-cold can", "Drinks", 1990),
+    ("Portuguese Roll", "", "Sides", 599),
+    ("Regular Rice", "", "Sides", 1799),
+    ("Large Rice", "", "Sides", 2799),
+    ("Coke 440ml", "", "Drinks", 1799),
+    ("Coke Lite 440ml", "", "Drinks", 1799),
+    ("Fanta 440ml", "", "Drinks", 1799),
+    ("Stoney 440ml", "", "Drinks", 1799),
+    ("Sparberry 440ml", "", "Drinks", 1799),
+    ("Twist 440ml", "", "Drinks", 1799),
     ("Still Water 500ml", "", "Drinks", 1490),
 ]
 
@@ -40,4 +48,7 @@ def seed_if_empty(db: Session) -> None:
     # One sold-out item at one store, to show that the lists are separate.
     wings = next(item for item in menu if item.name == "6 Wings")
     db.add(SoldOutItem(store_id=pinetown.id, menu_item_id=wings.id))
+
+    quarter = next(item for item in menu if item.name == "Quarter Chicken")
+    db.add(PieceChoiceItem(menu_item_id=quarter.id))
     db.commit()

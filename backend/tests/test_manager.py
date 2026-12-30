@@ -26,6 +26,7 @@ def item_data():
         "category": "Sides",
         "price_cents": 4500,
         "is_active": True,
+        "needs_piece": False,
     }
 
 

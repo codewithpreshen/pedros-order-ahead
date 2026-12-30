@@ -2,6 +2,7 @@ import { ArrowLeft, Check } from "lucide-react";
 import { useEffect } from "react";
 import { Link, useLocation, useParams } from "react-router";
 
+import Choices from "../components/Choices.jsx";
 import LoadingPage from "../components/LoadingPage.jsx";
 import Notice from "../components/Notice.jsx";
 import TileStrip from "../components/TileStrip.jsx";
@@ -125,10 +126,11 @@ export default function OrderStatus() {
         <section className="card">
           <h2>What you ordered</h2>
           <ul className="plain-list receipt">
-            {order.items.map((item) => (
-              <li key={item.item_name}>
+            {order.items.map((item, index) => (
+              <li key={index}>
                 <span>
                   <strong>{item.quantity} ×</strong> {item.item_name}
+                  <Choices options={item.options} />
                 </span>
                 <span>
                   {formatRand(item.unit_price_cents * item.quantity)}

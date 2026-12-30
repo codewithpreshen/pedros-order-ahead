@@ -1,11 +1,19 @@
 """Shapes of the data we send and receive, like ViewModels."""
 
 import re
+from collections import Counter
 from datetime import date, datetime
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import Base64Bytes, BaseModel, ConfigDict, Field, field_validator
+from pydantic import (
+    Base64Bytes,
+    BaseModel,
+    ConfigDict,
+    Field,
+    field_validator,
+    model_validator,
+)
 
 LARGEST_ID = 2_147_483_647  # The biggest whole number a Postgres id can hold.
 
@@ -14,11 +22,60 @@ HIGHEST_PRICE_CENTS = 1_000_000  # R10 000, to catch typing mistakes.
 # The browser shrinks pictures first, so a real one is far below this.
 LARGEST_IMAGE_BYTES = 200_000
 
+MOST_PER_ITEM = 20
+
 Category = Literal["Chicken", "Burgers", "Sides", "Drinks"]
+
+Piece = Literal["Leg", "Breast"]
+
+# The same list as the Pedros website.
+Flavour = Literal[
+    "BBQ Basting",
+    "Lemon & Herb Basting",
+    "Mild Basting",
+    "Hot Basting",
+    "Extra Hot Basting",
+    "No Basting",
+    "BBQ Sprinkle",
+    "Lemon & Herb Sprinkle",
+    "Mild Sprinkle",
+    "Hot Sprinkle",
+    "Extra Hot Sprinkle",
+    "No Sprinkle",
+]
 
 # A South African mobile number, written as 082..., 2782... or +2782...
 # It uses [0-9] because \d also accepts digits from other alphabets.
 SA_MOBILE = re.compile(r"(?:\+27|27|0)([6-8][0-9]{8})")
+
+
+# ---- What we send and receive ----
+
+
+class ItemOptions(BaseModel):
+    """How the customer wants an item made."""
+
+    model_config = ConfigDict(extra="forbid", from_attributes=True)
+
+    piece: Piece | None = None
+    flavour: Flavour
+    extra_basting: bool = Field(default=False, strict=True)
+    well_done: bool = Field(default=False, strict=True)
+    note: str = Field(default="", max_length=100)
+
+    @field_validator("note")
+    @classmethod
+    def tidy_note(cls, value: str) -> str:
+        # Hidden characters, such as line breaks, become spaces. A strange
+        # character in a note is no reason to refuse someone's lunch.
+        return "".join(char if char.isprintable() else " " for char in value).strip()
+
+    @model_validator(mode="after")
+    def check_extra_basting(self):
+        has_basting = self.flavour.endswith("Basting") and self.flavour != "No Basting"
+        if self.extra_basting and not has_basting:
+            raise ValueError("Extra basting needs a basting flavour.")
+        return self
 
 
 # ---- What we send ----
@@ -40,10 +97,14 @@ class MenuItemOut(BaseModel):
     price_cents: int
     image_url: str | None
     sold_out: bool
+    needs_flavour: bool
+    needs_piece: bool
 
 
 class MenuOut(BaseModel):
     store: StoreOut
+    pieces: list[str]
+    flavours: list[str]
     items: list[MenuItemOut]
 
 
@@ -53,6 +114,7 @@ class OrderItemOut(BaseModel):
     item_name: str
     unit_price_cents: int
     quantity: int
+    options: ItemOptions | None
 
 
 class OrderOut(BaseModel):
@@ -76,6 +138,7 @@ class KitchenItemOut(BaseModel):
 
     item_name: str
     quantity: int
+    options: ItemOptions | None
 
 
 class KitchenOrderOut(BaseModel):
@@ -128,7 +191,8 @@ class OrderLineIn(BaseModel):
 
     # strict means a real whole number: not "2", 2.0 or true.
     menu_item_id: int = Field(strict=True, ge=1, le=LARGEST_ID)
-    quantity: int = Field(strict=True, ge=1, le=20)
+    quantity: int = Field(strict=True, ge=1, le=MOST_PER_ITEM)
+    options: ItemOptions | None = None
 
 
 class OrderIn(BaseModel):
@@ -163,10 +227,14 @@ class OrderIn(BaseModel):
 
     @field_validator("items")
     @classmethod
-    def check_no_repeats(cls, lines: list[OrderLineIn]) -> list[OrderLineIn]:
-        # Repeated lines could be used to get around the quantity limit.
-        if len({line.menu_item_id for line in lines}) != len(lines):
-            raise ValueError("Each item can only be listed once.")
+    def check_quantities(cls, lines: list[OrderLineIn]) -> list[OrderLineIn]:
+        # One hot and one mild chicken are two lines with the same item, so
+        # the limit must count every line of that item together.
+        counts = Counter()
+        for line in lines:
+            counts[line.menu_item_id] += line.quantity
+        if max(counts.values(), default=0) > MOST_PER_ITEM:
+            raise ValueError(f"You can order up to {MOST_PER_ITEM} of each item.")
         return lines
 
 
@@ -186,6 +254,7 @@ class MenuItemIn(BaseModel):
     category: Category
     price_cents: int = Field(strict=True)
     is_active: bool = Field(strict=True)
+    needs_piece: bool = Field(strict=True)
     # Leave both of these out to keep the picture as it is.
     new_image: Base64Bytes | None = None
     remove_image: bool = Field(default=False, strict=True)
@@ -211,6 +280,12 @@ class MenuItemIn(BaseModel):
         if not 1 <= value <= HIGHEST_PRICE_CENTS:
             raise ValueError("The price must be between R0.01 and R10 000.")
         return value
+
+    @model_validator(mode="after")
+    def check_piece(self):
+        if self.needs_piece and self.category != "Chicken":
+            raise ValueError("Only chicken can be a leg or a breast.")
+        return self
 
     @field_validator("new_image")
     @classmethod

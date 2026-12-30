@@ -1,14 +1,27 @@
 """Routes for the customer screens, like a CustomerController."""
 
-from typing import Annotated
+from typing import Annotated, get_args
 
 from fastapi import APIRouter, HTTPException, Path, Response
 from sqlalchemy import select
 
 from app.dependencies import CurrentStore, Db
 from app.models import MenuImage, MenuItem, Order, Store
-from app.schemas import MenuItemOut, MenuOut, OrderIn, OrderOut, StoreOut
-from app.services.menu import get_image_urls, get_sold_out_ids
+from app.schemas import (
+    Flavour,
+    MenuItemOut,
+    MenuOut,
+    OrderIn,
+    OrderOut,
+    Piece,
+    StoreOut,
+)
+from app.services.menu import (
+    get_image_urls,
+    get_piece_choice_ids,
+    get_sold_out_ids,
+    needs_flavour,
+)
 from app.services.orders import OrderRefused, place_order
 
 # A random token in the URL, made by secrets.token_urlsafe.
@@ -27,12 +40,15 @@ def get_menu(store: CurrentStore, db: Db):
     """The shared menu, marked with what is sold out at this store."""
     sold_out_ids = get_sold_out_ids(db, store)
     image_urls = get_image_urls(db)
+    piece_choice_ids = get_piece_choice_ids(db)
     menu_items = db.scalars(
         select(MenuItem).where(MenuItem.is_active).order_by(MenuItem.id)
     )
 
     return MenuOut(
         store=StoreOut.model_validate(store),
+        pieces=list(get_args(Piece)),
+        flavours=list(get_args(Flavour)),
         items=[
             MenuItemOut(
                 id=item.id,
@@ -42,6 +58,8 @@ def get_menu(store: CurrentStore, db: Db):
                 price_cents=item.price_cents,
                 image_url=image_urls.get(item.id),
                 sold_out=item.id in sold_out_ids,
+                needs_flavour=needs_flavour(item),
+                needs_piece=item.id in piece_choice_ids,
             )
             for item in menu_items
         ],

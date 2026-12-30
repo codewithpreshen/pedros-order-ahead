@@ -3,7 +3,7 @@
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session, selectinload
 
-from app.models import Order, Store, utc_now
+from app.models import Order, OrderItem, Store, utc_now
 
 # Each status, and the one that comes after it.
 NEXT_STATUS = {"received": "preparing", "preparing": "ready", "ready": "collected"}
@@ -16,8 +16,9 @@ def get_open_orders(db: Session, store: Store) -> list[Order]:
             select(Order)
             .where(Order.store_id == store.id, Order.status != "collected")
             .order_by(Order.created_at, Order.id)
-            # Load all the order lines in one query, not one query per order.
-            .options(selectinload(Order.items))
+            # Load all the lines in one query and all their options in another,
+            # not one query per order.
+            .options(selectinload(Order.items).selectinload(OrderItem.options))
         )
     )
 

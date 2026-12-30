@@ -26,6 +26,7 @@ export default function ItemForm({
   );
   const [picture, setPicture] = useState(item?.image_url ?? null);
   const [isActive, setIsActive] = useState(item?.is_active ?? true);
+  const [needsPiece, setNeedsPiece] = useState(item?.needs_piece ?? false);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState(null);
 
@@ -47,6 +48,7 @@ export default function ItemForm({
       category,
       price_cents: priceCents,
       is_active: isActive,
+      needs_piece: category === "Chicken" && needsPiece,
       new_image: getNewPictureData(picture),
       remove_image: picture === null,
     };
@@ -92,6 +94,16 @@ export default function ItemForm({
           ))}
         </select>
       </label>
+      {category === "Chicken" && (
+        <label className="checkbox">
+          <input
+            type="checkbox"
+            checked={needsPiece}
+            onChange={(event) => setNeedsPiece(event.target.checked)}
+          />
+          Customer chooses leg or breast
+        </label>
+      )}
       <TextField
         label="Price in rand"
         value={price}

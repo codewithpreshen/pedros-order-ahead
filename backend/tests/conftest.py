@@ -62,7 +62,13 @@ def place_order(client, db):
                 "idempotency_key": str(uuid4()),
                 "customer_name": "Thandi",
                 "mobile": "0821234567",
-                "items": [{"menu_item_id": chicken.id, "quantity": 2}],
+                "items": [
+                    {
+                        "menu_item_id": chicken.id,
+                        "quantity": 2,
+                        "options": {"flavour": "Hot Basting"},
+                    }
+                ],
                 "expected_total_cents": 2 * chicken.price_cents,
             },
         )

@@ -6,8 +6,12 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.models import MenuImage, MenuItem, SoldOutItem, Store
+from app.models import MenuImage, MenuItem, PieceChoiceItem, SoldOutItem, Store
 from app.schemas import MenuItemIn
+
+
+# Everything we sell in these categories has chicken in it.
+FLAVOURED_CATEGORIES = {"Chicken", "Burgers"}
 
 
 class NameTaken(Exception):
@@ -21,6 +25,15 @@ def get_sold_out_ids(db: Session, store: Store) -> set[int]:
             select(SoldOutItem.menu_item_id).where(SoldOutItem.store_id == store.id)
         )
     )
+
+
+def needs_flavour(item: MenuItem) -> bool:
+    return item.category in FLAVOURED_CATEGORIES
+
+
+def get_piece_choice_ids(db: Session) -> set[int]:
+    """The ids of the items where the customer must choose leg or breast."""
+    return set(db.scalars(select(PieceChoiceItem.menu_item_id)))
 
 
 def get_image_urls(db: Session) -> dict[int, str]:
@@ -48,7 +61,11 @@ def save_menu_item(db: Session, item: MenuItem, data: MenuItemIn) -> None:
     item.price_cents = data.price_cents
     item.is_active = data.is_active
     db.add(item)
-    db.flush()  # Gives a new item its id, which the picture needs.
+    db.flush()  # Gives a new item its id, which the rows below need.
+
+    db.execute(delete(PieceChoiceItem).where(PieceChoiceItem.menu_item_id == item.id))
+    if data.needs_piece:
+        db.add(PieceChoiceItem(menu_item_id=item.id))
 
     if data.new_image or data.remove_image:
         db.execute(delete(MenuImage).where(MenuImage.menu_item_id == item.id))
@@ -60,7 +77,7 @@ def save_menu_item(db: Session, item: MenuItem, data: MenuItemIn) -> None:
                 jpeg=data.new_image,
             )
         )
-    db.commit()  # The details and the picture are saved together or not at all.
+    db.commit()  # Everything is saved together or not at all.
 
 
 def set_sold_out(db: Session, store: Store, item: MenuItem, sold_out: bool) -> None:

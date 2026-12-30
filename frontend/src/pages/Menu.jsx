@@ -1,22 +1,26 @@
-import { ArrowRight, MapPin, ShoppingBag } from "lucide-react";
+import { ArrowRight, MapPin, Plus, ShoppingBag } from "lucide-react";
+import { useState } from "react";
 import { Link } from "react-router";
 
 import Hero from "../components/Hero.jsx";
 import ItemPicture from "../components/ItemPicture.jsx";
 import LastOrderLink from "../components/LastOrderLink.jsx";
 import LoadingPage from "../components/LoadingPage.jsx";
+import OptionsPanel from "../components/OptionsPanel.jsx";
 import QuantityPicker from "../components/QuantityPicker.jsx";
 import TileStrip from "../components/TileStrip.jsx";
 import TopBar from "../components/TopBar.jsx";
 import { formatRand } from "../money.js";
 import { useApi } from "../useApi.js";
-import { getCartLines, getTotalCents, useCart } from "../useCart.js";
+import { getCartLines, getTotalCents, MAX_QUANTITY, useCart } from "../useCart.js";
 
 export default function Menu({ slug }) {
   const cart = useCart(slug);
   const { data: menu, error, refresh } = useApi(
     `/api/stores/${encodeURIComponent(slug)}/menu`,
   );
+
+  const [choosing, setChoosing] = useState(null); // The item in the panel.
 
   if (!menu) {
     return (
@@ -50,13 +54,26 @@ export default function Menu({ slug }) {
             <h2>{category}</h2>
             <ul className="plain-list menu-grid">
               {items.map((item) => (
-                <MenuItem key={item.id} item={item} cart={cart} />
+                <MenuItem
+                  key={item.id}
+                  item={item}
+                  cart={cart}
+                  onChoose={() => setChoosing(item)}
+                />
               ))}
             </ul>
           </section>
         ))}
       </main>
       <TileStrip />
+      {choosing && (
+        <OptionsPanel
+          item={choosing}
+          menu={menu}
+          cart={cart}
+          onClose={() => setChoosing(null)}
+        />
+      )}
 
       {itemCount > 0 && (
         <div className="cart-bar">
@@ -87,7 +104,9 @@ function CategoryNav({ categories }) {
   );
 }
 
-function MenuItem({ item, cart }) {
+function MenuItem({ item, cart, onChoose }) {
+  const quantity = cart.quantityOf(item.id);
+  const line = cart.lines.find((other) => other.itemId === item.id);
   return (
     <li className={item.sold_out ? "card menu-card sold-out" : "card menu-card"}>
       <ItemPicture url={item.image_url} category={item.category} />
@@ -96,18 +115,45 @@ function MenuItem({ item, cart }) {
         {item.description && <p className="hint">{item.description}</p>}
       </div>
       <div className="menu-card-buy">
-        <span className="price">{formatRand(item.price_cents)}</span>
-        {item.sold_out ? (
-          <span className="sold-out-label">Sold out</span>
-        ) : (
-          <QuantityPicker
-            name={item.name}
-            quantity={cart.quantityOf(item.id)}
-            onChange={(quantity) => cart.setQuantity(item.id, quantity)}
-          />
-        )}
+        <span>
+          <span className="price">{formatRand(item.price_cents)}</span>
+          {item.needs_flavour && quantity > 0 && (
+            <span className="hint in-cart">{quantity} in cart</span>
+          )}
+        </span>
+        <BuyButton
+          item={item}
+          quantity={quantity}
+          onChoose={onChoose}
+          onChange={(wanted) =>
+            line ? cart.setQuantity(line.key, wanted) : cart.add(item.id)
+          }
+        />
       </div>
     </li>
+  );
+}
+
+function BuyButton({ item, quantity, onChoose, onChange }) {
+  if (item.sold_out) {
+    return <span className="sold-out-label">Sold out</span>;
+  }
+  // Every chicken can be made differently, so "Add" always asks how.
+  if (item.needs_flavour) {
+    return (
+      <button
+        className="button small"
+        aria-label={`Add ${item.name}`}
+        disabled={quantity >= MAX_QUANTITY}
+        onClick={onChoose}
+      >
+        <Plus aria-hidden="true" size={18} strokeWidth={3} />
+        Add
+      </button>
+    );
+  }
+  return (
+    <QuantityPicker name={item.name} quantity={quantity} onChange={onChange} />
   );
 }
 

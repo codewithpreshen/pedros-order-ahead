@@ -85,6 +85,16 @@ class MenuImage(Base):
     jpeg: Mapped[bytes] = mapped_column(LargeBinary)
 
 
+class PieceChoiceItem(Base):
+    """A row here means the customer must choose leg or breast for this item."""
+
+    __tablename__ = "piece_choice_items"
+
+    menu_item_id: Mapped[int] = mapped_column(
+        ForeignKey("menu_items.id"), primary_key=True
+    )
+
+
 class SoldOutItem(Base):
     """A row here means this item is sold out at this store only."""
 
@@ -146,3 +156,25 @@ class OrderItem(Base):
     item_name: Mapped[str] = mapped_column(String(80))
     unit_price_cents: Mapped[int]
     quantity: Mapped[int]
+
+    # None for items without choices, such as chips.
+    options: Mapped["OrderItemOptions | None"] = relationship()
+
+
+class OrderItemOptions(Base):
+    """How the customer wants one line of an order made.
+
+    It has its own table because create_all can add a table to a database that
+    is already in use, but not a column.
+    """
+
+    __tablename__ = "order_item_options"
+
+    order_item_id: Mapped[int] = mapped_column(
+        ForeignKey("order_items.id"), primary_key=True
+    )
+    piece: Mapped[str | None] = mapped_column(String(20))
+    flavour: Mapped[str] = mapped_column(String(40))
+    extra_basting: Mapped[bool]
+    well_done: Mapped[bool]
+    note: Mapped[str] = mapped_column(String(100))

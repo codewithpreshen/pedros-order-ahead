@@ -5,8 +5,16 @@ import secrets
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
-from app.models import MenuItem, Order, OrderItem, SoldOutItem, Store
+from app.models import (
+    MenuItem,
+    Order,
+    OrderItem,
+    OrderItemOptions,
+    SoldOutItem,
+    Store,
+)
 from app.schemas import OrderIn
+from app.services.menu import get_piece_choice_ids, needs_flavour
 
 
 class OrderRefused(Exception):
@@ -40,6 +48,7 @@ def place_order(db: Session, store: Store, data: OrderIn) -> tuple[Order, bool]:
         return existing, False
 
     menu_items = load_available_items(db, store, data)
+    check_options(db, menu_items, data)
 
     # The prices come from the database, never from the browser.
     total_cents = sum(
@@ -63,6 +72,11 @@ def place_order(db: Session, store: Store, data: OrderIn) -> tuple[Order, bool]:
                 item_name=menu_items[line.menu_item_id].name,
                 unit_price_cents=menu_items[line.menu_item_id].price_cents,
                 quantity=line.quantity,
+                options=(
+                    OrderItemOptions(**line.options.model_dump())
+                    if line.options
+                    else None
+                ),
             )
             for line in data.items
         ],
@@ -76,7 +90,7 @@ def load_available_items(
     db: Session, store: Store, data: OrderIn
 ) -> dict[int, MenuItem]:
     """Find the ordered items, or refuse if any can't be bought right now."""
-    wanted_ids = [line.menu_item_id for line in data.items]
+    wanted_ids = {line.menu_item_id for line in data.items}
     menu_items = {
         item.id: item
         for item in db.scalars(
@@ -99,3 +113,22 @@ def load_available_items(
         raise OrderRefused(f"Sold out at {store.name}: {names}.")
 
     return menu_items
+
+
+def check_options(db: Session, menu_items: dict[int, MenuItem], data: OrderIn) -> None:
+    """Refuse the order if the kitchen wouldn't know how to make an item."""
+    piece_choice_ids = get_piece_choice_ids(db)
+    for line in data.items:
+        item = menu_items[line.menu_item_id]
+        if not needs_flavour(item):
+            if line.options:
+                raise OrderRefused(f"{item.name} doesn't come with choices.")
+            continue
+
+        if line.options is None:
+            raise OrderRefused(f"Please choose a flavour for {item.name}.")
+        needs_piece = item.id in piece_choice_ids
+        if needs_piece and line.options.piece is None:
+            raise OrderRefused(f"Please choose leg or breast for {item.name}.")
+        if line.options.piece and not needs_piece:
+            raise OrderRefused(f"{item.name} doesn't come as a leg or breast.")
