@@ -159,6 +159,14 @@ class KitchenOut(BaseModel):
     orders: list[KitchenOrderOut]
 
 
+class BoardOut(BaseModel):
+    """Only order numbers, because everyone in the store can see the TV."""
+
+    store: StoreOut
+    preparing: list[str]
+    ready: list[str]
+
+
 class ManagerItemOut(MenuItemOut):
     is_active: bool
 

@@ -1,0 +1,131 @@
+/* The TV at the counter. Sizes follow the screen, so it looks the same on
+   a small TV and a big one. vmin is a part of the screen's shorter side. */
+
+.board {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--black);
+  color: var(--white);
+}
+
+.board-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.5vw;
+  padding: 1.5vmin 2vw;
+  background: var(--red);
+}
+
+.board-top img {
+  width: max(3rem, 9vmin);
+}
+
+.board-top h1 {
+  font-size: max(1.25rem, 5vmin);
+}
+
+.board-offline {
+  display: flex;
+  align-items: center;
+  gap: 1vw;
+  margin-left: auto;
+  padding: 1vmin 1.5vw;
+  border-radius: var(--round-full);
+  background: var(--yellow);
+  color: var(--black);
+  font-size: max(1rem, 3vmin);
+  font-weight: 800;
+}
+
+.board-offline svg {
+  width: 1.2em;
+  height: 1.2em;
+}
+
+.board-columns {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 2fr 1fr;
+}
+
+.board-columns section {
+  padding: 3vmin 2vw;
+}
+
+.board-columns h2 {
+  margin-bottom: 3vmin;
+  color: inherit;
+  font-size: max(1.25rem, 5.5vmin);
+}
+
+.board-columns p {
+  font-size: max(1rem, 3.5vmin);
+}
+
+.board-ready {
+  background: var(--green);
+}
+
+.board-codes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2vmin 1vw;
+  margin-bottom: 2vmin;
+}
+
+.board-codes li {
+  padding: 1.5vmin 0;
+  border-radius: var(--round);
+  background: var(--white);
+  color: var(--black);
+  font-size: min(4.6vw, 10vmin);
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  animation: board-new 0.8s ease-in-out 3;
+}
+
+.board-preparing .board-codes {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.board-preparing .board-codes li {
+  background: none;
+  color: var(--yellow);
+  font-size: min(3.6vw, 8vmin);
+  animation: none;
+}
+
+@keyframes board-new {
+  50% {
+    background: var(--yellow);
+    transform: scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .board-codes li {
+    animation: none;
+  }
+}
+
+/* A phone, or a TV standing on its side. */
+@media (orientation: portrait) {
+  .board-columns {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  .board-codes li,
+  .board-preparing .board-codes li {
+    font-size: 7.5vw;
+  }
+
+  .board-preparing .board-codes {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

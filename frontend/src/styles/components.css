@@ -71,13 +71,8 @@
 }
 
 .logo-badge {
-  display: grid;
-  place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: 50%;
-  background: var(--white);
-  color: var(--red);
+  width: 2.75rem;
+  height: 2.75rem;
 }
 
 /* A page title takes the place of the name on a small screen. */
@@ -140,14 +135,13 @@
   margin-top: var(--space-3);
 }
 
-.hero-flame {
+.hero-logo {
   position: absolute;
   right: -2rem;
   bottom: -20%;
   width: auto;
   height: 130%;
-  color: var(--red-dark);
-  opacity: 0.55;
+  opacity: 0.16; /* A faint pattern, so the words stay easy to read. */
 }
 
 .tag {
