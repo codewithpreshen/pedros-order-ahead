@@ -21,7 +21,12 @@ export default function StoreList({ getPath }) {
           <span className="store-pin">
             <MapPin aria-hidden="true" />
           </span>
-          {store.name}
+          <span>
+            {store.name}
+            {store.address && (
+              <span className="store-address">{store.address}</span>
+            )}
+          </span>
           <ArrowRight aria-hidden="true" className="store-arrow" />
         </Link>
       ))}

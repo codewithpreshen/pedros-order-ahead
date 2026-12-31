@@ -74,7 +74,7 @@ export default function Checkout({ slug }) {
       });
       save("last-order", {
         token: order.public_token,
-        number: order.order_number,
+        number: order.order_code,
       });
 
       // An earlier try may have worked without us hearing back. If the cart

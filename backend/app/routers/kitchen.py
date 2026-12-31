@@ -45,8 +45,8 @@ def to_kitchen_order(order: Order) -> KitchenOrderOut:
     waiting = utc_now() - order.created_at
     return KitchenOrderOut(
         id=order.id,
-        order_number=order.order_number,
-        status=order.status,
+        order_code=order.order_code,
+        status=order.current_status,
         waiting_minutes=max(0, int(waiting.total_seconds() // 60)),
         items=[KitchenItemOut.model_validate(item) for item in order.items],
     )

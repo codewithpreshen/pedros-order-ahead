@@ -12,7 +12,7 @@ from app.models import Order
 def send_ready_sms(order: Order) -> None:
     send_sms(
         order.mobile,
-        f"Hi {order.customer_name}, your Pedros order {order.order_number} is ready. "
+        f"Hi {order.customer_name}, your Pedros order {order.order_code} is ready. "
         f"Please collect it at the {order.store.name} counter.",
     )
 

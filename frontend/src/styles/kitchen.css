@@ -91,6 +91,7 @@
 }
 
 .ticket-number {
+  white-space: nowrap;
   font-size: 3rem;
   font-weight: 800;
   line-height: 1;
@@ -258,6 +259,23 @@
 .queue-row.ready .button {
   flex: 0 1 auto; /* On a narrow tablet the text goes onto two lines. */
   background: var(--green);
+}
+
+/* An upright tablet has no room for the items next to the number. */
+@media (max-width: 60rem) {
+  .queue-row summary {
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
+  }
+
+  .queue-row summary .ticket-time {
+    margin-left: auto;
+  }
+
+  .queue-items {
+    order: 1;
+    flex-basis: 100%;
+  }
 }
 
 /* A phone has no room for the button next to the text. */

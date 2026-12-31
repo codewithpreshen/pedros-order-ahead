@@ -14,8 +14,16 @@ def get_items(client, store):
 
 def test_lists_both_stores(client):
     assert client.get("/api/stores").json() == [
-        {"slug": "pinetown", "name": "Pinetown"},
-        {"slug": "umhlanga", "name": "Umhlanga"},
+        {
+            "slug": "pinetown",
+            "name": "Pinetown",
+            "address": "MC Centre, 36 Josiah Gumede Road, Pinetown, 3610",
+        },
+        {
+            "slug": "umhlanga",
+            "name": "Umhlanga",
+            "address": "Shop 142, 6 Aurora Drive, Umhlanga, 4319",
+        },
     ]
 
 

@@ -105,6 +105,8 @@ function SummaryDetails({ summary }) {
       <p className="hint">
         Sales only counts collected orders, because customers pay at the
         counter.
+        {summary.cancelled_count > 0 &&
+          ` Customers also cancelled ${countOrders(summary.cancelled_count)}.`}
       </p>
 
       <section className="card">

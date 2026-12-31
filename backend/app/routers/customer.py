@@ -22,7 +22,12 @@ from app.services.menu import (
     get_sold_out_ids,
     needs_flavour,
 )
-from app.services.orders import OrderRefused, place_order
+from app.services.orders import (
+    AlreadyStarted,
+    OrderRefused,
+    cancel_order,
+    place_order,
+)
 
 # A random token in the URL, made by secrets.token_urlsafe.
 UrlToken = Annotated[str, Path(pattern="^[A-Za-z0-9_-]+$", max_length=64)]
@@ -101,6 +106,21 @@ def track_order(token: UrlToken, db: Db):
     """Find an order by its secret token. Order numbers are easy to guess, so
     they can't be used to look up someone else's order."""
     order = db.scalar(select(Order).where(Order.public_token == token))
+    if order is None:
+        raise HTTPException(status_code=404, detail="Order not found.")
+    return order
+
+
+@router.post("/orders/{token}/cancel", response_model=OrderOut)
+def cancel(token: UrlToken, db: Db):
+    try:
+        order = cancel_order(db, token)
+    except AlreadyStarted as too_late:
+        raise HTTPException(
+            status_code=409,
+            detail="The kitchen has already started your order, "
+            "so it can't be cancelled.",
+        ) from too_late
     if order is None:
         raise HTTPException(status_code=404, detail="Order not found.")
     return order

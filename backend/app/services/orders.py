@@ -12,6 +12,7 @@ from app.models import (
     OrderItemOptions,
     SoldOutItem,
     Store,
+    utc_now,
 )
 from app.schemas import OrderIn
 from app.services.menu import get_piece_choice_ids, needs_flavour
@@ -19,6 +20,10 @@ from app.services.menu import get_piece_choice_ids, needs_flavour
 
 class OrderRefused(Exception):
     """The order can't be placed. The message is safe to show the customer."""
+
+
+class AlreadyStarted(Exception):
+    """It is too late to cancel this order."""
 
 
 def place_order(db: Session, store: Store, data: OrderIn) -> tuple[Order, bool]:
@@ -132,3 +137,28 @@ def check_options(db: Session, menu_items: dict[int, MenuItem], data: OrderIn) -
             raise OrderRefused(f"Please choose leg or breast for {item.name}.")
         if line.options.piece and not needs_piece:
             raise OrderRefused(f"{item.name} doesn't come as a leg or breast.")
+
+
+def cancel_order(db: Session, token: str) -> Order | None:
+    """Cancel an order the kitchen hasn't started. Returns None if unknown.
+
+    The check and the change are one statement, just like in advance_order. If
+    Thandi cancels at the same moment that Sipho taps "Start cooking", the
+    database lets one of them go first, and the other then changes nothing.
+    """
+    db.execute(
+        update(Order)
+        .where(
+            Order.public_token == token,
+            Order.status == "received",
+            Order.cancelled_at.is_(None),
+        )
+        .values(cancelled_at=utc_now())
+    )
+    db.commit()
+
+    order = db.scalar(select(Order).where(Order.public_token == token))
+    # Cancelling twice is fine. The second time just returns the order.
+    if order is not None and order.cancelled_at is None:
+        raise AlreadyStarted
+    return order

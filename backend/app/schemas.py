@@ -87,6 +87,7 @@ class StoreOut(BaseModel):
 
     slug: str
     name: str
+    address: str | None
 
 
 class MenuItemOut(BaseModel):
@@ -124,10 +125,11 @@ class OrderOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     public_token: str
-    order_number: int
+    order_code: str
     store: StoreOut
     customer_name: str
-    status: str
+    # Read from current_status, but still sent as "status".
+    status: str = Field(validation_alias="current_status")
     total_cents: int
     created_at: datetime
     items: list[OrderItemOut]
@@ -146,7 +148,7 @@ class KitchenOrderOut(BaseModel):
     no logins and anyone could open this screen."""
 
     id: int
-    order_number: int
+    order_code: str
     status: str
     waiting_minutes: int
     items: list[KitchenItemOut]
@@ -179,6 +181,7 @@ class SummaryOut(BaseModel):
     collected_count: int
     uncollected_count: int
     uncollected_cents: int
+    cancelled_count: int
     top_items: list[TopItemOut]
 
 

@@ -60,7 +60,7 @@ def test_places_an_order(client, db, order_data):
 
     assert response.status_code == 201
     body = response.json()
-    assert body["order_number"] == 1
+    assert body["order_code"] == "U-01"
     assert body["status"] == "received"
     assert body["store"]["slug"] == "umhlanga"
 
@@ -207,9 +207,9 @@ def test_different_orders_at_the_same_moment_get_different_numbers(
         return place(TestClient(app), {**order_data, "idempotency_key": str(uuid4())})
 
     with ThreadPoolExecutor(customers) as pool:
-        numbers = [r.json()["order_number"] for r in pool.map(order, range(customers))]
+        numbers = [r.json()["order_code"] for r in pool.map(order, range(customers))]
 
-    assert sorted(numbers) == [1, 2, 3, 4, 5, 6, 7, 8]
+    assert sorted(numbers) == [f"U-0{number}" for number in range(1, 9)]
 
 
 def test_retry_still_works_if_an_item_has_sold_out_since(client, db, order_data, menu):
@@ -255,7 +255,8 @@ def test_each_store_has_its_own_orders_and_numbers(client, db, order_data):
     assert pinetown.status_code == 201
     assert pinetown.json()["store"]["slug"] == "pinetown"
     assert pinetown.json()["public_token"] != umhlanga.json()["public_token"]
-    assert umhlanga.json()["order_number"] == pinetown.json()["order_number"] == 1
+    assert umhlanga.json()["order_code"] == "U-01"
+    assert pinetown.json()["order_code"] == "P-01"
 
 
 def test_unknown_store_cannot_take_orders(client, db, order_data):
@@ -266,7 +267,7 @@ def test_unknown_store_cannot_take_orders(client, db, order_data):
 def test_refused_order_does_not_use_up_a_number(client, order_data):
     place(client, {**order_data, "expected_total_cents": 1})
 
-    assert place(client, order_data).json()["order_number"] == 1
+    assert place(client, order_data).json()["order_code"] == "U-01"
 
 
 def test_double_tap_does_not_use_up_a_number(client, order_data):
@@ -275,7 +276,7 @@ def test_double_tap_does_not_use_up_a_number(client, order_data):
 
     next_order = place(client, {**order_data, "idempotency_key": str(uuid4())})
 
-    assert next_order.json()["order_number"] == 2
+    assert next_order.json()["order_code"] == "U-02"
 
 
 # ---- Input checks ----

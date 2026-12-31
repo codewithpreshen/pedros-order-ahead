@@ -49,6 +49,8 @@ class Store(Base):
     slug: Mapped[str] = mapped_column(String(40), unique=True)
     name: Mapped[str] = mapped_column(String(80))
     next_order_number: Mapped[int] = mapped_column(default=1)
+    # Can be empty because it was added after the first stores were saved.
+    address: Mapped[str | None] = mapped_column(String(120))
 
 
 class MenuItem(Base):
@@ -135,9 +137,20 @@ class Order(Base):
     preparing_at: Mapped[datetime | None] = mapped_column(UtcDateTime)
     ready_at: Mapped[datetime | None] = mapped_column(UtcDateTime)
     collected_at: Mapped[datetime | None] = mapped_column(UtcDateTime)
+    # Filled in if the customer cancelled. "status" then stays "received".
+    cancelled_at: Mapped[datetime | None] = mapped_column(UtcDateTime)
 
     store: Mapped["Store"] = relationship()
     items: Mapped[list["OrderItem"]] = relationship(order_by="OrderItem.id")
+
+    @property
+    def order_code(self) -> str:
+        """The number people see, such as U-07 at Umhlanga."""
+        return f"{self.store.name[0]}-{self.order_number:02d}"
+
+    @property
+    def current_status(self) -> str:
+        return "cancelled" if self.cancelled_at else self.status
 
 
 class OrderItem(Base):

@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 
 from dotenv import load_dotenv
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine, event, inspect, text
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 PROJECT_FOLDER = Path(__file__).resolve().parents[2]
@@ -63,6 +63,28 @@ def build_engine(url: str):
 
 engine = build_engine(choose_database_url(os.environ))
 SessionLocal = sessionmaker(engine)
+
+
+def add_missing_columns(engine) -> None:
+    """Add columns that are in our models but not yet in the database.
+
+    create_all adds missing tables but never changes one that exists. This only
+    works for columns that may be empty, because old rows have no value for
+    them. A bigger project would use a migration tool, such as Alembic.
+    """
+    with engine.begin() as connection:
+        inspector = inspect(connection)
+        for table in Base.metadata.sorted_tables:
+            existing = {column["name"] for column in inspector.get_columns(table.name)}
+            for column in table.columns:
+                if column.name not in existing:
+                    column_type = column.type.compile(engine.dialect)
+                    connection.execute(
+                        text(
+                            f"ALTER TABLE {table.name} "
+                            f"ADD COLUMN {column.name} {column_type}"
+                        )
+                    )
 
 
 def get_db():

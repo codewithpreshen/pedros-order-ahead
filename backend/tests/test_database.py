@@ -1,11 +1,12 @@
 from datetime import datetime, timedelta, timezone
 
 import pytest
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
 
-from app.database import choose_database_url
+from app.database import add_missing_columns, choose_database_url
 from app.models import Order, SoldOutItem, Store
+from app.seed import add_store_addresses
 
 
 def test_uses_sqlite_when_no_database_url_is_set():
@@ -48,3 +49,23 @@ def test_times_are_read_back_as_utc(db):
     db.expire_all()  # Forces the next read to come from the database.
 
     assert order.created_at == datetime(2027, 1, 1, 10, tzinfo=timezone.utc)
+
+
+def test_older_database_gets_the_new_columns_and_keeps_its_orders(
+    client, db, place_order
+):
+    """The live database was made before cancelling and addresses existed."""
+    place_order()
+    db.execute(text("ALTER TABLE orders DROP COLUMN cancelled_at"))
+    db.execute(text("ALTER TABLE stores DROP COLUMN address"))
+    db.commit()
+
+    for _ in range(2):  # It runs at every start, so twice must be fine.
+        db.get_bind().dispose()  # A restart begins with new connections.
+        add_missing_columns(db.get_bind())
+        add_store_addresses(db)
+    db.expire_all()
+
+    order = db.scalar(select(Order))
+    assert order.current_status == "received"
+    assert order.store.address == "Shop 142, 6 Aurora Drive, Umhlanga, 4319"

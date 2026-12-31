@@ -39,7 +39,7 @@ def get_sales_summary(
     uncollected_count = uncollected_cents = 0
     rows = db.execute(
         select(Order.status, func.count(), func.sum(Order.total_cents))
-        .where(*placed_in_range)
+        .where(*placed_in_range, Order.cancelled_at.is_(None))
         .group_by(Order.status)
     )
     for status, count, cents in rows:
@@ -49,6 +49,10 @@ def get_sales_summary(
         else:
             uncollected_count += count
             uncollected_cents += cents
+
+    cancelled_count = db.scalar(
+        select(func.count()).where(*placed_in_range, Order.cancelled_at.is_not(None))
+    )
 
     quantity = func.sum(OrderItem.quantity)
     top_items = db.execute(
@@ -67,6 +71,7 @@ def get_sales_summary(
         collected_count=collected_count,
         uncollected_count=uncollected_count,
         uncollected_cents=uncollected_cents,
+        cancelled_count=cancelled_count,
         top_items=[
             TopItemOut(item_name=name, quantity=sold) for name, sold in top_items
         ],
