@@ -15,6 +15,9 @@ def ready_order(db, place_order):
         order = place_order()
         order.status = "ready"
         db.commit()
+        # Load it again now. Otherwise the first use of order.id does that, and
+        # two threads must never share this database session.
+        db.refresh(order)
         return order
 
     return make
