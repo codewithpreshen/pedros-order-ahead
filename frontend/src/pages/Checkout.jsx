@@ -27,7 +27,10 @@ export default function Checkout({ slug }) {
   const storePath = `/api/stores/${encodeURIComponent(slug)}`;
   const navigate = useNavigate();
   const cart = useCart(slug);
-  const { data: menu, error: menuError, refresh } = useApi(`${storePath}/menu`);
+  const { data: menu, error: menuError, refresh } = useApi(
+    `${storePath}/menu`,
+    { keepCopy: true },
+  );
 
   const [name, setName] = useState("");
   const [mobile, setMobile] = useState("");
@@ -165,6 +168,12 @@ export default function Checkout({ slug }) {
 
             {error && !isShownAtField(error, ["customer_name", "mobile"]) && (
               <Notice isProblem>{getErrorText(error)}</Notice>
+            )}
+            {menuError && !error && (
+              <Notice isProblem>
+                No connection. Your cart is saved on this phone, so you can place
+                your order when you're back online.
+              </Notice>
             )}
             {hasSoldOutItem && (
               <p className="problem">Remove the sold-out item to continue.</p>

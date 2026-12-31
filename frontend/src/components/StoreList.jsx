@@ -6,7 +6,9 @@ import LoadingOrError from "./LoadingOrError.jsx";
 
 // A big card for each store. getPath(slug) says which page it opens.
 export default function StoreList({ getPath }) {
-  const { data: stores, error, refresh } = useApi("/api/stores");
+  const { data: stores, error, refresh } = useApi("/api/stores", {
+    keepCopy: true,
+  });
 
   if (!stores) return <LoadingOrError error={error} retry={refresh} />;
 
