@@ -24,6 +24,7 @@ export default function Kitchen({ slug }) {
   });
   const [isLocked, setIsLocked] = useState(false);
   const [tapFailed, setTapFailed] = useState(false);
+  const [cancelledCode, setCancelledCode] = useState(null);
 
   if (!kitchen) {
     return (
@@ -40,12 +41,15 @@ export default function Kitchen({ slug }) {
     // button for a second stops a double tap from moving the wrong order.
     setIsLocked(true);
     setTapFailed(false);
+    setCancelledCode(null);
     const lockTime = new Promise((resolve) => setTimeout(resolve, LOCK_MS));
 
     try {
-      await postJson(`${ordersPath}/${order.id}/advance`, {
+      const moved = await postJson(`${ordersPath}/${order.id}/advance`, {
         from_status: order.status,
       });
+      // The customer cancelled just before the tap. Say why it disappears.
+      if (moved.status === "cancelled") setCancelledCode(order.order_code);
     } catch {
       setTapFailed(true);
     }
@@ -65,7 +69,7 @@ export default function Kitchen({ slug }) {
     return (
       <button
         className="button"
-        aria-label={`${BUTTON_TEXT[order.status]}, order ${order.order_number}`}
+        aria-label={`${BUTTON_TEXT[order.status]}, order ${order.order_code}`}
         disabled={isLocked}
         onClick={() => moveAlong(order)}
       >
@@ -95,6 +99,11 @@ export default function Kitchen({ slug }) {
       {tapFailed && !error && (
         <p className="alarm" role="alert">
           That tap didn't work. Please tap again.
+        </p>
+      )}
+      {cancelledCode && (
+        <p className="alarm" role="alert">
+          The customer cancelled {cancelledCode}. Don't make it.
         </p>
       )}
 
@@ -165,7 +174,7 @@ function Section({ id, title, orders, children }) {
 function OrderNumber({ order }) {
   return (
     <strong className="ticket-number">
-      <small>Order</small> {order.order_number}
+      <small>Order</small> {order.order_code}
     </strong>
   );
 }

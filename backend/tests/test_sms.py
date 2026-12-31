@@ -33,7 +33,7 @@ def test_sms_is_sent_only_when_the_order_is_ready(client, place_order, capsys):
 
     advance(client, order, "preparing")
     assert capsys.readouterr().out == (
-        "SMS to 082 *** 4567: Hi Thandi, your Pedros order 1 is ready. "
+        "SMS to 082 *** 4567: Hi Thandi, your Pedros order U-01 is ready. "
         "Please collect it at the Umhlanga counter.\n"
     )
 

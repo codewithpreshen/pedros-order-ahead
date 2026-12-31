@@ -32,7 +32,7 @@ def test_kitchen_sees_what_to_cook_and_nothing_about_the_customer(
     assert get_orders(client) == [
         {
             "id": order.id,
-            "order_number": 1,
+            "order_code": "U-01",
             "status": "received",
             "waiting_minutes": 0,
             "items": [

@@ -12,7 +12,7 @@ export default function LastOrderLink() {
   return (
     <Link className="notice last-order" to={`/order/${order.token}`}>
       <ReceiptText aria-hidden="true" />
-      <strong>Follow your last order, number {order.number}</strong>
+      <strong>Follow your last order, {order.number}</strong>
       <ArrowRight aria-hidden="true" />
     </Link>
   );

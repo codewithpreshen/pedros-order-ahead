@@ -5,6 +5,12 @@ from sqlalchemy.orm import Session
 
 from app.models import MenuItem, PieceChoiceItem, SoldOutItem, Store
 
+# From the store finder on pedroschicken.co.za.
+STORE_ADDRESSES = {
+    "umhlanga": "Shop 142, 6 Aurora Drive, Umhlanga, 4319",
+    "pinetown": "MC Centre, 36 Josiah Gumede Road, Pinetown, 3610",
+}
+
 # Name, description, category, price in cents.
 SAMPLE_MENU = [
     ("Quarter Chicken", "Flame-grilled, leg or breast", "Chicken", 4490),
@@ -36,8 +42,12 @@ def seed_if_empty(db: Session) -> None:
     if db.scalar(select(Store).limit(1)) is not None:
         return
 
-    umhlanga = Store(slug="umhlanga", name="Umhlanga")
-    pinetown = Store(slug="pinetown", name="Pinetown")
+    umhlanga = Store(
+        slug="umhlanga", name="Umhlanga", address=STORE_ADDRESSES["umhlanga"]
+    )
+    pinetown = Store(
+        slug="pinetown", name="Pinetown", address=STORE_ADDRESSES["pinetown"]
+    )
     menu = [
         MenuItem(name=name, description=description, category=category, price_cents=price)
         for name, description, category, price in SAMPLE_MENU
@@ -51,4 +61,11 @@ def seed_if_empty(db: Session) -> None:
 
     quarter = next(item for item in menu if item.name == "Quarter Chicken")
     db.add(PieceChoiceItem(menu_item_id=quarter.id))
+    db.commit()
+
+
+def add_store_addresses(db: Session) -> None:
+    """Fill in addresses for stores that were saved before we had them."""
+    for store in db.scalars(select(Store).where(Store.address.is_(None))):
+        store.address = STORE_ADDRESSES.get(store.slug)
     db.commit()

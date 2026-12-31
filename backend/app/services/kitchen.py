@@ -11,11 +11,15 @@ NEXT_STATUS = {"received": "preparing", "preparing": "ready", "ready": "collecte
 
 
 def get_open_orders(db: Session, store: Store) -> list[Order]:
-    """This store's uncollected orders, longest waiting first."""
+    """Orders not collected or cancelled at this store, longest waiting first."""
     return list(
         db.scalars(
             select(Order)
-            .where(Order.store_id == store.id, Order.status != "collected")
+            .where(
+                Order.store_id == store.id,
+                Order.status != "collected",
+                Order.cancelled_at.is_(None),
+            )
             .order_by(Order.created_at, Order.id)
             # Load all the lines in one query and all their options in another,
             # not one query per order.
@@ -42,6 +46,7 @@ def advance_order(
             Order.id == order_id,
             Order.store_id == store.id,
             Order.status == from_status,
+            Order.cancelled_at.is_(None),
         )
         .values({"status": new_status, f"{new_status}_at": utc_now()})
     )

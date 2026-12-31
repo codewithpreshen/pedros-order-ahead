@@ -354,6 +354,7 @@ def test_day_without_orders_is_all_zeros(client):
         "collected_count": 0,
         "uncollected_count": 0,
         "uncollected_cents": 0,
+        "cancelled_count": 0,
         "top_items": [],
     }
 
@@ -394,6 +395,7 @@ def test_range_adds_up_every_day_from_first_to_last(client, db, place_order):
         "collected_count": 3,
         "uncollected_count": 1,
         "uncollected_cents": 15980,
+        "cancelled_count": 0,
         "top_items": [{"item_name": "Half Chicken", "quantity": 6}],
     }
 
