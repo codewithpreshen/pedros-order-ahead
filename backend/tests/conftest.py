@@ -54,14 +54,17 @@ def client(db_sessions):
 def place_order(client, db):
     """A function that places a small order and returns it from the database."""
     chicken = db.scalar(select(MenuItem).where(MenuItem.name == "Half Chicken"))
+    customers = 0
 
     def place(store="umhlanga"):
+        nonlocal customers
+        customers += 1  # Everyone has their own number, so nobody looks like spam.
         response = client.post(
             f"/api/stores/{store}/orders",
             json={
                 "idempotency_key": str(uuid4()),
                 "customer_name": "Thandi",
-                "mobile": "0821234567",
+                "mobile": f"082{customers:03d}4567",
                 "items": [
                     {
                         "menu_item_id": chicken.id,

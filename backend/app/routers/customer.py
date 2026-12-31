@@ -23,8 +23,10 @@ from app.services.menu import (
     needs_flavour,
 )
 from app.services.orders import (
+    MOST_RECENT_ORDERS,
     AlreadyStarted,
     OrderRefused,
+    TooManyOrders,
     cancel_order,
     place_order,
 )
@@ -82,8 +84,6 @@ def get_menu_image(token: UrlToken, db: Db):
         headers={
             # Phones download each picture once. A changed one has a new address.
             "Cache-Control": "public, max-age=31536000, immutable",
-            # Never treat an upload as anything but a picture.
-            "X-Content-Type-Options": "nosniff",
         },
     )
 
@@ -95,6 +95,12 @@ def create_order(store: CurrentStore, data: OrderIn, db: Db, response: Response)
     except OrderRefused as refused:
         # 409 means the request was valid but clashes with the current menu.
         raise HTTPException(status_code=409, detail=str(refused)) from refused
+    except TooManyOrders as too_many:
+        raise HTTPException(
+            status_code=429,
+            detail=f"This number already has {MOST_RECENT_ORDERS} orders from the "
+            "last hour. Please collect those first, or order at the counter.",
+        ) from too_many
 
     if not is_new:
         response.status_code = 200  # A repeat: nothing new was created.
