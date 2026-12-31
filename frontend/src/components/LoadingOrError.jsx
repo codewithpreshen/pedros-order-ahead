@@ -1,6 +1,7 @@
-import { CircleAlert, Flame, SearchX } from "lucide-react";
+import { CircleAlert, SearchX } from "lucide-react";
 import { Link } from "react-router";
 
+import logo from "../assets/logo.svg";
 import { isNotFound } from "../useApi.js";
 
 // Shown in place of a page's content until its data arrives.
@@ -9,7 +10,7 @@ export default function LoadingOrError({ error, retry, notFoundText }) {
     return (
       <div className="message" role="status">
         <span className="message-icon loading">
-          <Flame aria-hidden="true" size={40} />
+          <img src={logo} alt="" />
         </span>
         <p>Loading…</p>
       </div>
