@@ -4,6 +4,7 @@ from sqlalchemy import select, update
 from sqlalchemy.orm import Session, selectinload
 
 from app.models import Order, OrderItem, Store, utc_now
+from app.services.sms import send_ready_sms
 
 # Each status, and the one that comes after it.
 NEXT_STATUS = {"received": "preparing", "preparing": "ready", "ready": "collected"}
@@ -35,7 +36,7 @@ def advance_order(
     new_status = NEXT_STATUS[from_status]
     # The check and the change are one statement, so nothing can happen between
     # them. For example, moving to "ready" also fills in ready_at.
-    db.execute(
+    result = db.execute(
         update(Order)
         .where(
             Order.id == order_id,
@@ -45,6 +46,13 @@ def advance_order(
         .values({"status": new_status, f"{new_status}_at": utc_now()})
     )
     db.commit()
-    return db.scalar(
+    order = db.scalar(
         select(Order).where(Order.id == order_id, Order.store_id == store.id)
     )
+
+    # After the commit, so we never announce a change that wasn't saved. Of two
+    # taps, only one changes the row, so the customer gets only one SMS.
+    was_moved = result.rowcount == 1
+    if was_moved and new_status == "ready":
+        send_ready_sms(order)
+    return order
