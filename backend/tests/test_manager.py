@@ -306,8 +306,8 @@ def test_only_collected_orders_count_as_sales(client, db, place_order):
 
     assert summary["sales_cents"] == 2 * 15980
     assert summary["collected_count"] == 2
-    assert summary["uncollected_count"] == 2
-    assert summary["uncollected_cents"] == 2 * 15980
+    assert summary["open_count"] == 2
+    assert summary["open_cents"] == 2 * 15980
     assert summary["top_items"] == [{"item_name": "Half Chicken", "quantity": 4}]
 
 
@@ -318,8 +318,8 @@ def test_summary_only_includes_this_store(client, db, place_order):
     umhlanga = get_summary(client, store="umhlanga")
     pinetown = get_summary(client, store="pinetown")
 
-    assert (umhlanga["collected_count"], umhlanga["uncollected_count"]) == (1, 0)
-    assert (pinetown["collected_count"], pinetown["uncollected_count"]) == (1, 1)
+    assert (umhlanga["collected_count"], umhlanga["open_count"]) == (1, 0)
+    assert (pinetown["collected_count"], pinetown["open_count"]) == (1, 1)
     assert umhlanga["top_items"][0]["quantity"] == 2
 
 
@@ -352,8 +352,10 @@ def test_day_without_orders_is_all_zeros(client):
         "to_date": "2026-01-01",
         "sales_cents": 0,
         "collected_count": 0,
-        "uncollected_count": 0,
-        "uncollected_cents": 0,
+        "open_count": 0,
+        "open_cents": 0,
+        "not_collected_count": 0,
+        "not_collected_cents": 0,
         "cancelled_count": 0,
         "top_items": [],
     }
@@ -393,8 +395,10 @@ def test_range_adds_up_every_day_from_first_to_last(client, db, place_order):
         "to_date": "2026-12-31",
         "sales_cents": 3 * 15980,
         "collected_count": 3,
-        "uncollected_count": 1,
-        "uncollected_cents": 15980,
+        "open_count": 1,
+        "open_cents": 15980,
+        "not_collected_count": 0,
+        "not_collected_cents": 0,
         "cancelled_count": 0,
         "top_items": [{"item_name": "Half Chicken", "quantity": 6}],
     }

@@ -187,8 +187,10 @@ class SummaryOut(BaseModel):
     to_date: date
     sales_cents: int
     collected_count: int
-    uncollected_count: int
-    uncollected_cents: int
+    open_count: int
+    open_cents: int
+    not_collected_count: int
+    not_collected_cents: int
     cancelled_count: int
     top_items: list[TopItemOut]
 
