@@ -18,6 +18,16 @@ def serve_frontend(app: FastAPI, build_folder: Path = BUILD_FOLDER) -> None:
 
     app.mount("/assets", StaticFiles(directory=build_folder / "assets"))
 
+    @app.get("/sw.js", include_in_schema=False)
+    def service_worker():
+        """The script that opens the pages without a signal.
+
+        It must come from the top address, or it could not cover every page.
+        """
+        return FileResponse(
+            build_folder / "sw.js", headers={"Cache-Control": "no-cache"}
+        )
+
     @app.get("/{path:path}", include_in_schema=False)
     def react_page(path: str):
         """Send index.html for any page, and let React pick what to show.

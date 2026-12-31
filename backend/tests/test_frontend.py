@@ -12,6 +12,7 @@ def pages(tmp_path):
     (build_folder / "assets").mkdir(parents=True)
     (build_folder / "index.html").write_text("REACT PAGE")
     (build_folder / "assets" / "app.js").write_text("SCRIPT")
+    (build_folder / "sw.js").write_text("SERVICE WORKER")
     (tmp_path / "secret.txt").write_text("SECRET")
 
     app = FastAPI()
@@ -29,6 +30,14 @@ def test_opening_or_refreshing_any_page_loads_react(pages, path):
 
 def test_built_files_are_served(pages):
     assert pages.get("/assets/app.js").text == "SCRIPT"
+
+
+def test_offline_script_is_served_and_always_checked_for_changes(pages):
+    response = pages.get("/sw.js")
+
+    assert response.text == "SERVICE WORKER"
+    assert "javascript" in response.headers["content-type"]
+    assert response.headers["cache-control"] == "no-cache"
 
 
 def test_unknown_api_address_is_an_error_not_a_page(pages):

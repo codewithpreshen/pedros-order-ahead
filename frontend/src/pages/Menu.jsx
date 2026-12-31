@@ -7,6 +7,7 @@ import ItemPicture from "../components/ItemPicture.jsx";
 import LastOrderLink from "../components/LastOrderLink.jsx";
 import LoadingPage from "../components/LoadingPage.jsx";
 import OptionsPanel from "../components/OptionsPanel.jsx";
+import Notice from "../components/Notice.jsx";
 import QuantityPicker from "../components/QuantityPicker.jsx";
 import TileStrip from "../components/TileStrip.jsx";
 import TopBar from "../components/TopBar.jsx";
@@ -18,6 +19,7 @@ export default function Menu({ slug }) {
   const cart = useCart(slug);
   const { data: menu, error, refresh } = useApi(
     `/api/stores/${encodeURIComponent(slug)}/menu`,
+    { keepCopy: true },
   );
 
   const [choosing, setChoosing] = useState(null); // The item in the panel.
@@ -48,6 +50,12 @@ export default function Menu({ slug }) {
       <CategoryNav categories={groups.map(([category]) => category)} />
 
       <main className="page">
+        {error && (
+          <Notice isProblem>
+            No connection. This is the menu from earlier, so prices and sold-out
+            items may have changed. We'll check again when you're back online.
+          </Notice>
+        )}
         <LastOrderLink />
         {groups.map(([category, items]) => (
           <section key={category} id={category} className="menu-section">

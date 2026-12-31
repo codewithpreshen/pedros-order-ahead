@@ -45,6 +45,7 @@ export default function OrderStatus() {
   const { data: order, error, refresh } = useApi(orderPath, {
     refreshMs: REFRESH_MS,
     isFinished: isOver,
+    keepCopy: true,
   });
 
   // Also show the news in the tab's title.
