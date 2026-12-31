@@ -41,25 +41,25 @@ Times are South African. Most of this is one long chat that I split into blocks 
 - Asked for: the SMS from the nice-to-have list, printed to the server console.
 - Kept: the mobile number is partly hidden in the printed message.
 - Checked by: tests.
-- Saved chat: TO ADD
+- Saved chat: `.logs/ai/2026-12-31-claude-code.md`
 
 **Day 2, 10:59, review in a second chat**
 - Asked for: a review of the whole repo against the brief, without changing anything.
 - Got: a list of gaps, such as no way to cancel, no limit on orders and no security headers. I took that list back to the main chat and chose which ones to fix.
 - Later, in the same chat: how to run the tests on GitHub, which I set up myself with its steps, and the idea for a "Not collected" button.
 - Checked by: both GitHub checks passing on the pull request.
-- Saved chat: TO ADD
+- Saved chat: `.logs/ai/2026-12-31-claude-code-review.md`
 
 **Day 2, 11:34, closing the gaps**
 - Asked for: cancelling (but not once cooking has started), limits on spam orders, security headers, order numbers like U-01, store addresses, the logo, the TV board, offline pages and the "Not collected" button.
 - Left out: undo in the kitchen, sounds and opening hours. They're in the README under known issues.
 - Checked by: tests, and trying each feature on the live app after merging.
-- Saved chat: TO ADD
+- Saved chat: `.logs/ai/2026-12-31-claude-code.md`
 
 **Day 2, 14:07, README and this log**
 - Asked for: a draft of the README and the facts in this log, taken from the code and the saved chats.
 - Mine: the reflection and the declaration.
-- Saved chat: TO ADD
+- Saved chat: `.logs/ai/2026-12-31-claude-code.md`
 
 ## Three times the AI was wrong
 
