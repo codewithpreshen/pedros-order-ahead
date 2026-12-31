@@ -10,7 +10,7 @@ from app.database import Base, SessionLocal, add_missing_columns, engine
 from app.errors import add_error_handlers
 from app.frontend import serve_frontend
 from app.protection import add_protection
-from app.routers import customer, kitchen, manager
+from app.routers import board, customer, kitchen, manager
 from app.seed import add_store_addresses, seed_if_empty
 
 
@@ -31,6 +31,7 @@ add_protection(app)
 add_error_handlers(app)
 app.include_router(customer.router)
 app.include_router(kitchen.router)
+app.include_router(board.router)
 app.include_router(manager.router)
 
 
