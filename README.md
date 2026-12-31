@@ -102,7 +102,7 @@ There are 245 tests and they take about 40 seconds. They use a temporary databas
 
 I confirm that no other person wrote code or prompts for this, that all my AI chats are saved in `.logs/ai/` and summarised in AI_LOG.md, and that I can explain every part of this code.
 
-**Name:** &nbsp;&nbsp; **Date:**
+**Name: Preshen Pillay** &nbsp;&nbsp; **Date: 01/01/2027**
 
 ---
 
