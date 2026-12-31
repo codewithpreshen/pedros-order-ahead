@@ -166,4 +166,4 @@ def test_bad_order_id_is_refused(client, order_id):
 def test_kitchen_never_sees_mobile_numbers(client, place_order):
     place_order()
 
-    assert "1234567" not in client.get("/api/stores/umhlanga/kitchen/orders").text
+    assert "4567" not in client.get("/api/stores/umhlanga/kitchen/orders").text

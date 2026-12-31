@@ -202,9 +202,16 @@ def test_different_orders_at_the_same_moment_get_different_numbers(
     customers = 8
     start_together = Barrier(customers)
 
-    def order(_):
+    def order(customer):
         start_together.wait()
-        return place(TestClient(app), {**order_data, "idempotency_key": str(uuid4())})
+        return place(
+            TestClient(app),
+            {
+                **order_data,
+                "idempotency_key": str(uuid4()),
+                "mobile": f"082000000{customer}",
+            },
+        )
 
     with ThreadPoolExecutor(customers) as pool:
         numbers = [r.json()["order_code"] for r in pool.map(order, range(customers))]

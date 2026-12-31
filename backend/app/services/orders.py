@@ -1,8 +1,9 @@
 """The rules for placing an order."""
 
 import secrets
+from datetime import timedelta
 
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from app.models import (
@@ -17,9 +18,17 @@ from app.models import (
 from app.schemas import OrderIn
 from app.services.menu import get_piece_choice_ids, needs_flavour
 
+# One mobile number can place this many orders at a store in this much time.
+MOST_RECENT_ORDERS = 3
+SPAM_WINDOW = timedelta(hours=1)
+
 
 class OrderRefused(Exception):
     """The order can't be placed. The message is safe to show the customer."""
+
+
+class TooManyOrders(Exception):
+    """This mobile number has placed too many orders."""
 
 
 class AlreadyStarted(Exception):
@@ -52,6 +61,7 @@ def place_order(db: Session, store: Store, data: OrderIn) -> tuple[Order, bool]:
         db.rollback()  # Gives back the order number.
         return existing, False
 
+    check_not_spam(db, store, data.mobile)
     menu_items = load_available_items(db, store, data)
     check_options(db, menu_items, data)
 
@@ -89,6 +99,27 @@ def place_order(db: Session, store: Store, data: OrderIn) -> tuple[Order, bool]:
     db.add(order)
     db.commit()
     return order, True
+
+
+def check_not_spam(db: Session, store: Store, mobile: str) -> None:
+    """Stop one mobile number from filling up the kitchen's screen.
+
+    Collected orders don't count, because someone really came for them.
+    Cancelled ones do, or ordering and cancelling could go on forever.
+
+    The store's row is already locked, so orders sent at the same moment are
+    counted one after the other and can't slip past together.
+    """
+    recent_orders = db.scalar(
+        select(func.count()).where(
+            Order.store_id == store.id,
+            Order.mobile == mobile,
+            Order.status != "collected",
+            Order.created_at > utc_now() - SPAM_WINDOW,
+        )
+    )
+    if recent_orders >= MOST_RECENT_ORDERS:
+        raise TooManyOrders
 
 
 def load_available_items(
