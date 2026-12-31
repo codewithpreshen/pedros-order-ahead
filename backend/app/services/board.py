@@ -18,6 +18,7 @@ def get_board(db: Session, store: Store) -> tuple[list[str], list[str]]:
         db.scalars(
             select(Order).where(
                 Order.store_id == store.id,
+                Order.not_collected_at.is_(None),
                 or_(
                     Order.status == "preparing",
                     (Order.status == "ready")

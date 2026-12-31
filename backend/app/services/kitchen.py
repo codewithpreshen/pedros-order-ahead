@@ -11,7 +11,7 @@ NEXT_STATUS = {"received": "preparing", "preparing": "ready", "ready": "collecte
 
 
 def get_open_orders(db: Session, store: Store) -> list[Order]:
-    """Orders not collected or cancelled at this store, longest waiting first."""
+    """This store's orders that aren't finished yet, longest waiting first."""
     return list(
         db.scalars(
             select(Order)
@@ -19,6 +19,7 @@ def get_open_orders(db: Session, store: Store) -> list[Order]:
                 Order.store_id == store.id,
                 Order.status != "collected",
                 Order.cancelled_at.is_(None),
+                Order.not_collected_at.is_(None),
             )
             .order_by(Order.created_at, Order.id)
             # Load all the lines in one query and all their options in another,
@@ -47,6 +48,7 @@ def advance_order(
             Order.store_id == store.id,
             Order.status == from_status,
             Order.cancelled_at.is_(None),
+            Order.not_collected_at.is_(None),
         )
         .values({"status": new_status, f"{new_status}_at": utc_now()})
     )
@@ -61,3 +63,26 @@ def advance_order(
     if was_moved and new_status == "ready":
         send_ready_sms(order)
     return order
+
+
+def mark_not_collected(db: Session, store: Store, order_id: int) -> Order | None:
+    """Close a ready order that nobody came for, so it never counts as a sale.
+
+    Returns None if this store has no such order. One statement checks and
+    changes, just like in advance_order. If one tablet taps "Mark as collected"
+    and another "Not collected", only the first one changes anything.
+    """
+    db.execute(
+        update(Order)
+        .where(
+            Order.id == order_id,
+            Order.store_id == store.id,
+            Order.status == "ready",
+            Order.not_collected_at.is_(None),
+        )
+        .values(not_collected_at=utc_now())
+    )
+    db.commit()
+    return db.scalar(
+        select(Order).where(Order.id == order_id, Order.store_id == store.id)
+    )

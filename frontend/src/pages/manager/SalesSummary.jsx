@@ -97,9 +97,14 @@ function SummaryDetails({ summary }) {
           isMain
         />
         <Figure
+          title="Still open"
+          value={formatRand(summary.open_cents)}
+          note={countOrders(summary.open_count)}
+        />
+        <Figure
           title="Not collected"
-          value={formatRand(summary.uncollected_cents)}
-          note={countOrders(summary.uncollected_count)}
+          value={formatRand(summary.not_collected_cents)}
+          note={countOrders(summary.not_collected_count)}
         />
       </div>
       <p className="hint">

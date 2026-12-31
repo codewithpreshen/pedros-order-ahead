@@ -491,7 +491,8 @@
 }
 
 .status-card.collected,
-.status-card.cancelled {
+.status-card.cancelled,
+.status-card.not_collected {
   background: var(--black);
 }
 

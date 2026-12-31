@@ -27,6 +27,7 @@ const HEADLINES = {
   ready: "Walk to the counter now",
   collected: "Enjoy your meal!",
   cancelled: "Your order is cancelled",
+  not_collected: "Still coming? Please ask at the counter",
 };
 
 // Finishes the sentence "Thandi, your order at Umhlanga ..."
@@ -36,6 +37,7 @@ const PROGRESS = {
   ready: "is ready to collect",
   collected: "has been collected",
   cancelled: "won't be made",
+  not_collected: "wasn't collected",
 };
 
 export default function OrderStatus() {
@@ -76,6 +78,7 @@ export default function OrderStatus() {
   }
 
   const isCancelled = order.status === "cancelled";
+  const isClosed = isCancelled || order.status === "not_collected";
   const currentStep = STEPS.findIndex((step) => step.status === order.status);
 
   return (
@@ -110,7 +113,7 @@ export default function OrderStatus() {
           </Notice>
         )}
 
-        {isCancelled ? (
+        {isClosed ? (
           <Link className="button wide" to={`/${order.store.slug}`}>
             Start a new order
           </Link>
@@ -226,5 +229,5 @@ function CancelOrder({ orderPath, canCancel, refresh }) {
 
 // Nothing more will happen to this order.
 function isOver(order) {
-  return order.status === "collected" || order.status === "cancelled";
+  return ["collected", "cancelled", "not_collected"].includes(order.status);
 }

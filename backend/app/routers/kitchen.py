@@ -14,7 +14,7 @@ from app.schemas import (
     KitchenOut,
     StoreOut,
 )
-from app.services.kitchen import advance_order, get_open_orders
+from app.services.kitchen import advance_order, get_open_orders, mark_not_collected
 
 router = APIRouter(prefix="/api/stores/{slug}/kitchen", tags=["kitchen"])
 
@@ -35,6 +35,18 @@ def advance(
     db: Db,
 ):
     order = advance_order(db, store, order_id, data.from_status)
+    if order is None:
+        raise HTTPException(status_code=404, detail="Order not found.")
+    return to_kitchen_order(order)
+
+
+@router.post("/orders/{order_id}/not-collected", response_model=KitchenOrderOut)
+def not_collected(
+    store: CurrentStore,
+    order_id: Annotated[int, Path(ge=1, le=LARGEST_ID)],
+    db: Db,
+):
+    order = mark_not_collected(db, store, order_id)
     if order is None:
         raise HTTPException(status_code=404, detail="Order not found.")
     return to_kitchen_order(order)

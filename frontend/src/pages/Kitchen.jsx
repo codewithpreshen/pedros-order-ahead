@@ -25,6 +25,7 @@ export default function Kitchen({ slug }) {
   const [isLocked, setIsLocked] = useState(false);
   const [tapFailed, setTapFailed] = useState(false);
   const [cancelledCode, setCancelledCode] = useState(null);
+  const [askingId, setAskingId] = useState(null); // "Nobody came for ...?"
 
   if (!kitchen) {
     return (
@@ -36,26 +37,42 @@ export default function Kitchen({ slug }) {
     );
   }
 
-  async function moveAlong(order) {
-    // After a tap, another button can move under Sipho's finger. Locking every
-    // button for a second stops a double tap from moving the wrong order.
+  // After a tap, another button can move under Sipho's finger. Locking every
+  // button for a second stops a double tap from doing something he didn't mean.
+  async function lockWhile(action) {
     setIsLocked(true);
-    setTapFailed(false);
-    setCancelledCode(null);
     const lockTime = new Promise((resolve) => setTimeout(resolve, LOCK_MS));
-
-    try {
-      const moved = await postJson(`${ordersPath}/${order.id}/advance`, {
-        from_status: order.status,
-      });
-      // The customer cancelled just before the tap. Say why it disappears.
-      if (moved.status === "cancelled") setCancelledCode(order.order_code);
-    } catch {
-      setTapFailed(true);
-    }
-    refresh();
+    await action();
     await lockTime;
     setIsLocked(false);
+  }
+
+  function moveAlong(order) {
+    return sendTap(order, "advance", { from_status: order.status });
+  }
+
+  function askIfNobodyCame(order) {
+    return lockWhile(() => setAskingId(order.id));
+  }
+
+  function closeNoShow(order) {
+    return sendTap(order, "not-collected");
+  }
+
+  function sendTap(order, action, data) {
+    return lockWhile(async () => {
+      setTapFailed(false);
+      setCancelledCode(null);
+      try {
+        const moved = await postJson(`${ordersPath}/${order.id}/${action}`, data);
+        // The customer cancelled just before the tap. Say why it disappears.
+        if (moved.status === "cancelled") setCancelledCode(order.order_code);
+        setAskingId(null);
+      } catch {
+        setTapFailed(true);
+      }
+      refresh();
+    });
   }
 
   // The server sends the longest waiting first, so every list has that order.
@@ -150,13 +167,50 @@ export default function Kitchen({ slug }) {
             {toCollect.map((order) => (
               <li key={order.id} className="queue-row ready">
                 <OrderNumber order={order} />
-                {moveButton(order)}
+                {askingId === order.id ? (
+                  <NoShowQuestion
+                    order={order}
+                    isLocked={isLocked}
+                    onYes={() => closeNoShow(order)}
+                    onNo={() => setAskingId(null)}
+                  />
+                ) : (
+                  <>
+                    {moveButton(order)}
+                    <button
+                      className="no-show"
+                      aria-label={`Not collected, order ${order.order_code}`}
+                      disabled={isLocked}
+                      onClick={() => askIfNobodyCame(order)}
+                    >
+                      Not collected
+                    </button>
+                  </>
+                )}
               </li>
             ))}
           </ul>
         </Section>
       </main>
     </>
+  );
+}
+
+// Both buttons are locked for the first second, so a double tap on "Not
+// collected" can't also say yes. The safe answer is the bright one.
+function NoShowQuestion({ order, isLocked, onYes, onNo }) {
+  return (
+    <div className="no-show-question" role="group">
+      <p>
+        <strong>Nobody came for {order.order_code}?</strong>
+      </p>
+      <button className="button plain" disabled={isLocked} onClick={onYes}>
+        Yes, remove it
+      </button>
+      <button className="button" disabled={isLocked} onClick={onNo}>
+        Keep it
+      </button>
+    </div>
   );
 }
 

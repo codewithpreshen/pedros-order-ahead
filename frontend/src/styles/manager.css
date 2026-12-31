@@ -194,6 +194,20 @@ li + li > .item-row {
   gap: var(--space-3);
 }
 
+.main-figure {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 60rem) {
+  .figures {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .main-figure {
+    grid-column: auto;
+  }
+}
+
 .date-range input {
   padding: var(--space-2);
 }

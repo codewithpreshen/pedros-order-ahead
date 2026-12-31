@@ -108,5 +108,5 @@ def test_cancelled_order_is_counted_apart_from_sales(client, place_order):
     summary = client.get("/api/stores/umhlanga/manager/summary").json()
 
     assert summary["cancelled_count"] == 1
-    assert summary["uncollected_count"] == 1
+    assert summary["open_count"] == 1
     assert summary["sales_cents"] == 0

@@ -139,6 +139,8 @@ class Order(Base):
     collected_at: Mapped[datetime | None] = mapped_column(UtcDateTime)
     # Filled in if the customer cancelled. "status" then stays "received".
     cancelled_at: Mapped[datetime | None] = mapped_column(UtcDateTime)
+    # Filled in if nobody came for it. "status" then stays "ready".
+    not_collected_at: Mapped[datetime | None] = mapped_column(UtcDateTime)
 
     store: Mapped["Store"] = relationship()
     items: Mapped[list["OrderItem"]] = relationship(order_by="OrderItem.id")
@@ -150,7 +152,11 @@ class Order(Base):
 
     @property
     def current_status(self) -> str:
-        return "cancelled" if self.cancelled_at else self.status
+        if self.cancelled_at:
+            return "cancelled"
+        if self.not_collected_at:
+            return "not_collected"
+        return self.status
 
 
 class OrderItem(Base):
