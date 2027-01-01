@@ -5,8 +5,8 @@ Order ahead on your phone and collect when it's ready, for two Pedros stores: Um
 ## Submission
 
 - **Live app:** https://pedros-order-ahead-vwg9.onrender.com
-- **Video 1, the app in use (max 5 min):** TO ADD
-- **Video 2, the code (max 10 min, link both parts if you split it):** TO ADD
+- **Video 1, the app in use (max 5 min):** https://www.youtube.com/watch?v=-CxzxNubUJQ 
+- **Video 2, the code (max 10 min, link both parts if you split it):** https://www.youtube.com/watch?v=gMjFt6iwyLI
 
 The free server goes to sleep when nobody uses it, so the first page can take about a minute to open.
 
