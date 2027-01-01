@@ -74,6 +74,8 @@ Some smaller ones:
 
 ## Reflection (100 to 200 words)
 
-What AI helped with most, where it misled you, and what you would do differently.
+I built an order-ahead app for two Pedros stores, with customer, kitchen and manager screens. AI helped accelerate development, particularly because I have experience with C# MVC and SQL but am newer to Python and React. I used Claude to plan the work, define the app's behaviour, guide implementation, test it on my own devices and review and merge each pull request. Claude assisted with much of the code and test generation, while I remained responsible for the overall direction and functionality.
 
-TO WRITE, IN MY OWN WORDS
+During development, I identified two important issues. First, the initial approach suggested counting every order as a sale, which would have affected reporting accuracy. Second, when I requested that customer names be removed from the kitchen screen, they were hidden from the interface but were still being sent by the server.
+
+Going forward, I would focus on reviewing and understanding the code throughout development, evaluating AI suggestions against the application's requirements, and incorporating PostgreSQL testing earlier to ensure the development environment aligns with the live application.
